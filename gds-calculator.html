@@ -163,6 +163,55 @@
       font-size: 0.86rem;
       margin-top: 2px;
     }
+
+    .wybor {
+      margin: 6px 0 16px;
+      padding: 12px;
+      border-radius: 14px;
+      background: #f4f6f8;
+    }
+    .wybor legend {
+      font-weight: 650;
+      padding: 0 4px;
+    }
+    .wybor label {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-height: 48px;
+      margin-top: 8px;
+      padding: 8px 12px;
+      border-radius: 12px;
+      background: #fff;
+      font-weight: 650;
+      touch-action: manipulation;
+    }
+    .wybor label:has(input:checked) {
+      background: #cfd9e4;
+    }
+    .wybor input {
+      width: 22px;
+      height: 22px;
+      accent-color: #345c7a;
+      flex: 0 0 auto;
+    }
+    input[readonly] {
+      background: #e4eaf0;
+      color: #1f2933;
+    }
+    .znacznik[hidden] { display: none; }
+    .znacznik {
+      display: inline-block;
+      margin-left: 6px;
+      padding: 1px 8px;
+      border-radius: 999px;
+      background: #345c7a;
+      color: #fff;
+      font-size: 0.75rem;
+      font-weight: 650;
+      letter-spacing: 0.02em;
+      vertical-align: 1px;
+    }
     .uwaga {
       margin: 12px 0 0;
       color: #3e4c59;
@@ -224,17 +273,27 @@
           <span class="etykieta">Kurs PLN/EUR<span class="podpis">domyślnie 4,22</span></span>
           <input id="fx" type="number" inputmode="decimal" min="0" step="0.01" value="4.22">
         </label>
+        <fieldset class="wybor">
+          <legend>Co liczymy</legend>
+          <label><input type="radio" name="cel" value="util"> Licz utylizację</label>
+          <label><input type="radio" name="cel" value="rate"> Licz stawkę godzinową</label>
+          <label><input type="radio" name="cel" value="balance" checked> Licz bilans roczny firmy</label>
+        </fieldset>
         <label class="pole">
           <span class="etykieta">Available hours<span class="podpis">godziny dostępne w roku, domyślnie 2080</span></span>
           <input id="hours" type="number" inputmode="decimal" min="0" step="10" value="2080">
         </label>
         <label class="pole">
-          <span class="etykieta">Utilization %<span class="podpis">domyślnie 70%. Zmiana przelicza stawkę godzinową.</span></span>
+          <span class="etykieta">Utylizacja %<span class="znacznik" id="tag-util" hidden>wyliczane</span><span class="podpis">domyślnie 70%</span></span>
           <input id="util" type="number" inputmode="decimal" min="0" step="0.1" value="70">
         </label>
         <label class="pole">
-          <span class="etykieta">Stawka godzinowa kosztowa<span class="podpis">EUR/h. Zmiana przelicza utylizację.</span></span>
+          <span class="etykieta">Stawka godzinowa kosztowa<span class="znacznik" id="tag-rate" hidden>wyliczane</span><span class="podpis">EUR/h</span></span>
           <input id="rate" type="number" inputmode="decimal" min="0" step="0.01" value="">
+        </label>
+        <label class="pole">
+          <span class="etykieta">Bilans roczny firmy<span class="znacznik" id="tag-balance" hidden>wyliczane</span><span class="podpis">przychód w EUR z godzin rozliczanych</span></span>
+          <input id="balance" type="number" inputmode="decimal" min="0" step="1" value="">
         </label>
       </section>
 
@@ -246,9 +305,9 @@
             <span class="jednostka">EUR</span>
           </div>
           <div class="kafel">
-            <span class="nazwa">Stawka godzinowa kosztowa</span>
-            <span class="liczba" id="godz-eur">—</span>
-            <span class="jednostka">EUR / h</span>
+            <span class="nazwa">Bilans roczny firmy</span>
+            <span class="liczba" id="bilans-eur">—</span>
+            <span class="jednostka">EUR, przychód</span>
           </div>
         </div>
 
@@ -289,12 +348,16 @@
               <td id="billable">—</td>
             </tr>
             <tr>
-              <td>Stawka godzinowa<span class="wzor">koszt roczny / godziny rozliczane</span></td>
+              <td>Stawka godzinowa<span class="wzor">używana w bilansie, EUR/h</span></td>
               <td id="stawka">—</td>
+            </tr>
+            <tr>
+              <td>Bilans roczny firmy<span class="wzor">stawka godzinowa × godziny rozliczane</span></td>
+              <td id="bilans-row">—</td>
             </tr>
           </tbody>
         </table>
-        <p class="uwaga">Stawka godzinowa = koszt roczny / (godziny w roku × utylizacja). Utylizacja = (koszt roczny / stawka godzinowa) / godziny w roku. Oba pola są edytowalne i przeliczają się nawzajem.</p>
+        <p class="uwaga">Bilans roczny firmy = stawka godzinowa × (godziny w roku × utylizacja / 100). Wybierz, którą z trzech wartości liczyć, i podaj dwie pozostałe. Koszt roczny liczy się osobno z wynagrodzenia.</p>
       </section>
     </div>
   </main>
@@ -308,8 +371,12 @@
     const eur = new Intl.NumberFormat("pl-PL", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     const hrs = new Intl.NumberFormat("pl-PL", { minimumFractionDigits: 0, maximumFractionDigits: 1 });
 
-    // Which of the two linked fields the user last set: "util" or "rate".
-    let driver = "util";
+    // target: which of the three linked values is calculated: "util" | "rate" | "balance"
+    let target = "balance";
+    let utilPct = 70;
+    let rateEur = NaN;
+    let balanceEur = NaN;
+    let rateInitialized = false;
     let syncing = false;
 
     function read(id) {
@@ -330,7 +397,7 @@
 
     function writeInput(id, value, digits) {
       const el = document.getElementById(id);
-      if (document.activeElement === el) return;
+      if (document.activeElement === el && !el.readOnly) return;
       if (!Number.isFinite(value)) {
         el.value = "";
         return;
@@ -354,35 +421,64 @@
       return { monthly, yearly, afterBonus, afterOver, annualPln, annualEur };
     }
 
+    function billableHours(hours, util) {
+      if (!(hours > 0) || !Number.isFinite(util)) return NaN;
+      return hours * (util / 100);
+    }
+
+    function applyLocks() {
+      const map = { util: "util", rate: "rate", balance: "balance" };
+      Object.keys(map).forEach(function (key) {
+        const el = document.getElementById(map[key]);
+        const computed = key === target;
+        el.readOnly = computed;
+        el.setAttribute("aria-readonly", computed ? "true" : "false");
+        document.getElementById("tag-" + key).hidden = !computed;
+      });
+    }
+
     function recalc() {
       if (syncing) return;
       syncing = true;
       try {
         const c = annualCost();
         const hours = read("hours");
-        let utilPct = read("util");
-        let rateEur = read("rate");
 
-        if (driver === "rate") {
-          if (rateEur > 0 && hours > 0 && Number.isFinite(c.annualEur)) {
-            utilPct = (c.annualEur / rateEur) / hours * 100;
-            writeInput("util", utilPct, 2);
+        if (!rateInitialized) {
+          const baseBillable = billableHours(hours, utilPct);
+          if (baseBillable > 0 && Number.isFinite(c.annualEur)) {
+            rateEur = c.annualEur / baseBillable;
+            rateInitialized = true;
+          }
+        }
+
+        const billableForBalance = billableHours(hours, utilPct);
+
+        if (target === "balance") {
+          balanceEur = (Number.isFinite(rateEur) && Number.isFinite(billableForBalance))
+            ? rateEur * billableForBalance
+            : NaN;
+        } else if (target === "util") {
+          if (rateEur > 0 && hours > 0 && Number.isFinite(balanceEur)) {
+            utilPct = (balanceEur / rateEur) / hours * 100;
           } else {
             utilPct = NaN;
           }
-        } else {
-          const billableFromUtil = hours * (utilPct / 100);
-          if (billableFromUtil > 0 && Number.isFinite(c.annualEur)) {
-            rateEur = c.annualEur / billableFromUtil;
-            writeInput("rate", rateEur, 2);
+        } else if (target === "rate") {
+          const b = billableHours(hours, utilPct);
+          if (b > 0 && Number.isFinite(balanceEur)) {
+            rateEur = balanceEur / b;
           } else {
             rateEur = NaN;
           }
         }
 
-        const billable = hours * (utilPct / 100);
-        const hourlyPln = billable > 0 ? c.annualPln / billable : NaN;
-        const hourlyEur = billable > 0 ? c.annualEur / billable : NaN;
+        writeInput("util", utilPct, 2);
+        writeInput("rate", rateEur, 2);
+        writeInput("balance", balanceEur, 2);
+        applyLocks();
+
+        const billable = billableHours(hours, utilPct);
 
         setText("k1", money(c.monthly, "PLN"));
         setText("k2", money(c.yearly, "PLN"));
@@ -391,11 +487,10 @@
         setText("k5", money(c.annualPln, "PLN"));
         setText("k6", money(c.annualEur, "EUR"));
         setText("rok-eur", Number.isFinite(c.annualEur) ? eur.format(c.annualEur) : "—");
-        setText("godz-eur", Number.isFinite(hourlyEur) ? eur.format(hourlyEur) : "—");
+        setText("bilans-eur", Number.isFinite(balanceEur) ? eur.format(balanceEur) : "—");
         setText("billable", Number.isFinite(billable) ? hrs.format(billable) + " h" : "—");
-        setText("stawka", Number.isFinite(hourlyEur)
-          ? eur.format(hourlyEur) + " EUR / h · " + pln.format(hourlyPln) + " PLN / h"
-          : "—");
+        setText("stawka", Number.isFinite(rateEur) ? eur.format(rateEur) + " EUR / h" : "—");
+        setText("bilans-row", Number.isFinite(balanceEur) ? eur.format(balanceEur) + " EUR" : "—");
       } finally {
         syncing = false;
       }
@@ -404,14 +499,32 @@
     ["gross", "car", "bonus", "fx", "hours"].forEach(function (id) {
       document.getElementById(id).addEventListener("input", recalc);
     });
+
     document.getElementById("util").addEventListener("input", function () {
-      driver = "util";
+      if (target === "util") return;
+      utilPct = read("util");
       recalc();
     });
     document.getElementById("rate").addEventListener("input", function () {
-      driver = "rate";
+      if (target === "rate") return;
+      rateEur = read("rate");
+      rateInitialized = true;
       recalc();
     });
+    document.getElementById("balance").addEventListener("input", function () {
+      if (target === "balance") return;
+      balanceEur = read("balance");
+      recalc();
+    });
+
+    document.querySelectorAll('input[name="cel"]').forEach(function (radio) {
+      radio.addEventListener("change", function () {
+        if (!radio.checked) return;
+        target = radio.value;
+        recalc();
+      });
+    });
+
     recalc();
   </script>
 </body>
