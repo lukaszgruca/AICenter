@@ -40,13 +40,8 @@
       touch-action: manipulation;
       -webkit-tap-highlight-color: transparent;
     }
-    .menu a[aria-current="page"] {
-      background: #cfd9e4;
-    }
-    .menu svg {
-      width: 46px;
-      height: 46px;
-    }
+    .menu a[aria-current="page"] { background: #cfd9e4; }
+    .menu svg { width: 46px; height: 46px; }
     .menu span {
       font-size: 15px;
       font-weight: 650;
@@ -54,15 +49,118 @@
     }
     .tresc {
       flex: 1;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 24px;
+      min-width: 0;
+      padding: 16px 16px 28px;
+      overflow: auto;
     }
     h1 {
-      margin: 0;
-      font-weight: 600;
+      margin: 0 0 6px;
+      font-size: 1.6rem;
+      font-weight: 650;
       letter-spacing: 0.04em;
+    }
+    .lead {
+      margin: 0 0 14px;
+      color: #3e4c59;
+      line-height: 1.4;
+    }
+    .panel {
+      display: grid;
+      grid-template-columns: minmax(0, 320px) minmax(0, 1fr);
+      gap: 16px;
+      align-items: start;
+    }
+    .panel > * { min-width: 0; max-width: 100%; }
+    .karta {
+      background: #fff;
+      border-radius: 16px;
+      padding: 14px;
+      box-shadow: 0 1px 2px rgba(16, 24, 40, 0.06);
+    }
+    label.pole {
+      display: block;
+      margin: 0 0 14px;
+    }
+    .etykieta {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      font-weight: 650;
+      margin-bottom: 6px;
+    }
+    .etykieta output { font-variant-numeric: tabular-nums; }
+    input[type="range"] {
+      width: 100%;
+      height: 44px;
+      margin: 0;
+      accent-color: #345c7a;
+    }
+    button {
+      width: 100%;
+      min-height: 52px;
+      border: 0;
+      border-radius: 14px;
+      background: #345c7a;
+      color: #fff;
+      font-size: 1.05rem;
+      font-weight: 650;
+      touch-action: manipulation;
+    }
+    .prog {
+      margin: 12px 0 0;
+      line-height: 1.45;
+      font-size: 0.98rem;
+    }
+    canvas {
+      width: 100%;
+      max-width: 100%;
+      height: 340px;
+      display: block;
+      background: #fbfcfd;
+      border-radius: 12px;
+    }
+    .legenda {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 16px;
+      margin: 10px 0 0;
+      font-size: 0.95rem;
+    }
+    .legenda i {
+      display: inline-block;
+      width: 14px;
+      height: 14px;
+      border-radius: 3px;
+      margin-right: 6px;
+      vertical-align: -2px;
+    }
+    table {
+      width: 100%;
+      table-layout: fixed;
+      border-collapse: collapse;
+      margin-top: 12px;
+      font-variant-numeric: tabular-nums;
+    }
+    th, td {
+      text-align: right;
+      padding: 10px 8px;
+      border-bottom: 1px solid #e4eaf0;
+    }
+    th:first-child, td:first-child { text-align: left; }
+    th { font-size: 0.92rem; color: #3e4c59; }
+    .uwaga {
+      margin: 10px 0 0;
+      color: #3e4c59;
+      font-size: 0.92rem;
+      line-height: 1.4;
+    }
+    @media (max-width: 820px) {
+      .panel { grid-template-columns: 1fr; }
+      th, td { padding: 8px 4px; font-size: 0.86rem; }
+      th { overflow-wrap: break-word; hyphens: manual; }
+      .menu { width: 84px; flex-basis: 84px; padding: 12px 6px; }
+      .menu a { width: 72px; min-height: 76px; }
+      canvas { height: 280px; }
     }
   </style>
 </head>
@@ -79,8 +177,319 @@
       <span>SIM</span>
     </a>
   </nav>
+
   <main class="tresc">
     <h1>SIM</h1>
+    <p class="lead">Populacja agentów: teoria detekcji sygnałów i bayesowski próg decyzji. Im rzadszy cel, tym wyższy próg i więcej przeoczeń.</p>
+
+    <div class="panel">
+      <section class="karta" aria-label="Parametry">
+        <label class="pole">
+          <span class="etykieta"><span>p — prawdopodobieństwo celu</span><output id="out-p">0,10</output></span>
+          <input id="p" type="range" min="0.01" max="0.5" step="0.01" value="0.1">
+        </label>
+        <label class="pole">
+          <span class="etykieta"><span>d′ — czułość</span><output id="out-d">1,5</output></span>
+          <input id="d" type="range" min="0.5" max="3" step="0.1" value="1.5">
+        </label>
+        <label class="pole">
+          <span class="etykieta"><span>n — liczba agentów</span><output id="out-n">800</output></span>
+          <input id="n" type="range" min="100" max="2000" step="50" value="800">
+        </label>
+        <label class="pole">
+          <span class="etykieta"><span>Koszt przeoczenia</span><output id="out-cm">1,0</output></span>
+          <input id="cm" type="range" min="0.1" max="10" step="0.1" value="1">
+        </label>
+        <label class="pole">
+          <span class="etykieta"><span>Koszt fałszywego alarmu</span><output id="out-cf">1,0</output></span>
+          <input id="cf" type="range" min="0.1" max="10" step="0.1" value="1">
+        </label>
+        <button id="losuj" type="button">Losuj ponownie</button>
+        <p class="prog" id="prog"></p>
+      </section>
+
+      <section class="karta" aria-label="Wynik">
+        <canvas id="wykres" width="900" height="340"></canvas>
+        <div class="legenda">
+          <span><i style="background:rgba(70,110,160,0.7)"></i>cel nieobecny</span>
+          <span><i style="background:rgba(196,92,38,0.7)"></i>cel obecny</span>
+          <span><i style="background:#1f2933"></i>próg decyzji</span>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>Statystyka</th>
+              <th>Aktualne p<br><span id="kol-p"></span></th>
+              <th>Porównanie<br>p = 0,50</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>Trafienia (hit)</td><td id="hit-a"></td><td id="hit-h"></td></tr>
+            <tr><td>Przeoczenia (miss)</td><td id="miss-a"></td><td id="miss-h"></td></tr>
+            <tr><td>Fałszywe alarmy</td><td id="fa-a"></td><td id="fa-h"></td></tr>
+            <tr><td>Poprawne odrzucenia</td><td id="cr-a"></td><td id="cr-h"></td></tr>
+          </tbody>
+        </table>
+        <p class="uwaga" id="uwaga"></p>
+      </section>
+    </div>
   </main>
+
+  <script>
+    const P_HIGH = 0.5;
+
+    const el = {
+      p: document.getElementById("p"),
+      d: document.getElementById("d"),
+      n: document.getElementById("n"),
+      cm: document.getElementById("cm"),
+      cf: document.getElementById("cf"),
+      outP: document.getElementById("out-p"),
+      outD: document.getElementById("out-d"),
+      outN: document.getElementById("out-n"),
+      outCm: document.getElementById("out-cm"),
+      outCf: document.getElementById("out-cf"),
+      prog: document.getElementById("prog"),
+      canvas: document.getElementById("wykres"),
+      kolP: document.getElementById("kol-p"),
+      uwaga: document.getElementById("uwaga")
+    };
+
+    function pl(x, digits) {
+      return x.toFixed(digits).replace(".", ",");
+    }
+    function pct(x) {
+      if (!isFinite(x)) return "—";
+      return pl(100 * x, 1) + "%";
+    }
+
+    // Przybliżenie dystrybuanty rozkładu normalnego N(0, 1).
+    function normCdf(x) {
+      const sign = x < 0 ? -1 : 1;
+      const z = Math.abs(x) / Math.SQRT2;
+      const t = 1 / (1 + 0.3275911 * z);
+      const y = 1 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-z * z);
+      return 0.5 * (1 + sign * y);
+    }
+
+    function randn(mean) {
+      let u = 0, v = 0;
+      while (u === 0) u = Math.random();
+      while (v === 0) v = Math.random();
+      return mean + Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
+    }
+
+    // β = ((1 − p) / p) × (koszt fałszywego alarmu / koszt przeoczenia)
+    function betaOf(p, cMiss, cFa) {
+      return ((1 - p) / p) * (cFa / cMiss);
+    }
+
+    // Próg na osi obserwacji: x_c = d′/2 + ln(β) / d′
+    function criterionOf(dPrime, beta) {
+      return dPrime / 2 + Math.log(beta) / dPrime;
+    }
+
+    function expectedRates(dPrime, criterion) {
+      const hit = 1 - normCdf(criterion - dPrime);
+      const fa = 1 - normCdf(criterion);
+      return { hit: hit, miss: 1 - hit, fa: fa, cr: 1 - fa };
+    }
+
+    function simulate(n, p, dPrime, criterion) {
+      const agents = [];
+      let hits = 0, misses = 0, fas = 0, crs = 0;
+      let signal = 0, noise = 0;
+      for (let i = 0; i < n; i++) {
+        const present = Math.random() < p;
+        const x = randn(present ? dPrime : 0);
+        const yes = x >= criterion;
+        agents.push({ x: x, present: present, yes: yes });
+        if (present) {
+          signal++;
+          if (yes) hits++; else misses++;
+        } else {
+          noise++;
+          if (yes) fas++; else crs++;
+        }
+      }
+      return {
+        agents: agents,
+        signal: signal,
+        noise: noise,
+        hits: hits,
+        misses: misses,
+        fas: fas,
+        crs: crs,
+        hit: signal ? hits / signal : NaN,
+        miss: signal ? misses / signal : NaN,
+        fa: noise ? fas / noise : NaN,
+        cr: noise ? crs / noise : NaN
+      };
+    }
+
+    function draw(agents, dPrime, criterion) {
+      const canvas = el.canvas;
+      const ratio = window.devicePixelRatio || 1;
+      const cssW = canvas.clientWidth || 900;
+      const cssH = canvas.clientHeight || 340;
+      canvas.width = Math.round(cssW * ratio);
+      canvas.height = Math.round(cssH * ratio);
+      const ctx = canvas.getContext("2d");
+      ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+      ctx.clearRect(0, 0, cssW, cssH);
+
+      const pad = { l: 44, r: 16, t: 18, b: 36 };
+      const plotW = cssW - pad.l - pad.r;
+      const plotH = cssH - pad.t - pad.b;
+
+      let xMin = -3.5;
+      let xMax = dPrime + 3.5;
+      xMin = Math.min(xMin, criterion - 1.5);
+      xMax = Math.max(xMax, criterion + 1.5);
+
+      const bins = 36;
+      const noiseBins = new Array(bins).fill(0);
+      const signalBins = new Array(bins).fill(0);
+      for (const a of agents) {
+        let b = Math.floor(((a.x - xMin) / (xMax - xMin)) * bins);
+        if (b < 0) b = 0;
+        if (b >= bins) b = bins - 1;
+        if (a.present) signalBins[b]++; else noiseBins[b]++;
+      }
+      const peak = Math.max(1, ...noiseBins, ...signalBins);
+
+      const xOf = (x) => pad.l + ((x - xMin) / (xMax - xMin)) * plotW;
+      const yOf = (count) => pad.t + plotH - (count / peak) * plotH;
+      const binW = plotW / bins;
+
+      ctx.fillStyle = "rgba(31, 41, 51, 0.06)";
+      const critX = xOf(criterion);
+      if (critX < pad.l + plotW) {
+        ctx.fillRect(critX, pad.t, pad.l + plotW - critX, plotH);
+      }
+
+      for (let i = 0; i < bins; i++) {
+        const x = pad.l + i * binW;
+        const yn = yOf(noiseBins[i]);
+        const ys = yOf(signalBins[i]);
+        ctx.fillStyle = "rgba(70, 110, 160, 0.55)";
+        ctx.fillRect(x + 1, yn, Math.max(1, binW - 2), pad.t + plotH - yn);
+        ctx.fillStyle = "rgba(196, 92, 38, 0.5)";
+        ctx.fillRect(x + 1, ys, Math.max(1, binW - 2), pad.t + plotH - ys);
+      }
+
+      ctx.strokeStyle = "#1f2933";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(critX, pad.t);
+      ctx.lineTo(critX, pad.t + plotH);
+      ctx.stroke();
+
+      ctx.fillStyle = "#1f2933";
+      ctx.font = "13px system-ui, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("próg", Math.min(Math.max(critX, pad.l + 16), pad.l + plotW - 16), pad.t - 4);
+
+      ctx.strokeStyle = "#c5ced6";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(pad.l, pad.t + plotH);
+      ctx.lineTo(pad.l + plotW, pad.t + plotH);
+      ctx.stroke();
+
+      ctx.fillStyle = "#3e4c59";
+      ctx.textAlign = "center";
+      const ticks = [];
+      for (let t = Math.ceil(xMin); t <= Math.floor(xMax); t++) ticks.push(t);
+      for (const t of ticks) {
+        const x = xOf(t);
+        ctx.beginPath();
+        ctx.moveTo(x, pad.t + plotH);
+        ctx.lineTo(x, pad.t + plotH + 5);
+        ctx.stroke();
+        ctx.fillText(String(t), x, pad.t + plotH + 20);
+      }
+      ctx.fillText("obserwacja", pad.l + plotW / 2, cssH - 4);
+    }
+
+    function readParams() {
+      return {
+        p: Number(el.p.value),
+        d: Number(el.d.value),
+        n: Number(el.n.value),
+        cMiss: Number(el.cm.value),
+        cFa: Number(el.cf.value)
+      };
+    }
+
+    function refreshLabels(par) {
+      el.outP.value = pl(par.p, 2);
+      el.outD.value = pl(par.d, 1);
+      el.outN.value = String(par.n);
+      el.outCm.value = pl(par.cMiss, 1);
+      el.outCf.value = pl(par.cFa, 1);
+      el.kolP.textContent = "p = " + pl(par.p, 2);
+    }
+
+    function setCell(id, text) {
+      document.getElementById(id).textContent = text;
+    }
+
+    let lastSample = null;
+    let lastHigh = null;
+    let lastKey = "";
+
+    function paramKey(par) {
+      return [par.p, par.d, par.n, par.cMiss, par.cFa].join("|");
+    }
+
+    function run(forceNew) {
+      const par = readParams();
+      refreshLabels(par);
+
+      const beta = betaOf(par.p, par.cMiss, par.cFa);
+      const criterion = criterionOf(par.d, beta);
+      const betaHigh = betaOf(P_HIGH, par.cMiss, par.cFa);
+      const criterionHigh = criterionOf(par.d, betaHigh);
+
+      const key = paramKey(par);
+      if (forceNew || !lastSample || key !== lastKey) {
+        lastSample = simulate(par.n, par.p, par.d, criterion);
+        lastHigh = simulate(par.n, P_HIGH, par.d, criterionHigh);
+        lastKey = key;
+      }
+      const sample = lastSample;
+      const high = lastHigh;
+
+      draw(sample.agents, par.d, criterion);
+
+      el.prog.textContent =
+        "β = " + pl(beta, 2) +
+        ", próg obserwacji = " + pl(criterion, 2) +
+        ". Agent mówi „tak”, gdy obserwacja jest po prawej stronie progu.";
+
+      setCell("hit-a", pct(sample.hit));
+      setCell("miss-a", pct(sample.miss));
+      setCell("fa-a", pct(sample.fa));
+      setCell("cr-a", pct(sample.cr));
+      setCell("hit-h", pct(high.hit));
+      setCell("miss-h", pct(high.miss));
+      setCell("fa-h", pct(high.fa));
+      setCell("cr-h", pct(high.cr));
+
+      el.uwaga.textContent =
+        "Obie kolumny to wynik wylosowanej populacji " + par.n + " agentów. " +
+        "Aktualne p: " + sample.signal + " z celem, " + sample.noise + " bez celu. " +
+        "Porównanie, p = 0,50: " + high.signal + " z celem, " + high.noise + " bez celu. " +
+        "Ta sama czułość i te same koszty.";
+    }
+
+    [el.p, el.d, el.n, el.cm, el.cf].forEach((input) => {
+      input.addEventListener("input", () => run(true));
+    });
+    document.getElementById("losuj").addEventListener("click", () => run(true));
+    window.addEventListener("resize", () => run(false));
+    run(true);
+  </script>
 </body>
 </html>
