@@ -217,8 +217,8 @@
           <input id="car" type="number" inputmode="decimal" min="0" step="100" value="3700">
         </label>
         <label class="pole">
-          <span class="etykieta">VPB multiplier<span class="podpis">domyślnie 1,1</span></span>
-          <input id="vpb" type="number" inputmode="decimal" min="0" step="0.01" value="1.1">
+          <span class="etykieta">Bonus<span class="podpis">procent, domyślnie 10%</span></span>
+          <input id="bonus" type="number" inputmode="decimal" min="0" step="1" value="10">
         </label>
         <label class="pole">
           <span class="etykieta">Kurs PLN/EUR<span class="podpis">domyślnie 4,22</span></span>
@@ -265,7 +265,7 @@
               <td id="k2">—</td>
             </tr>
             <tr>
-              <td>3. VPB<span class="wzor">× VPB multiplier</span></td>
+              <td>3. Bonus<span class="wzor">× (1 + bonus % / 100)</span></td>
               <td id="k3">—</td>
             </tr>
             <tr>
@@ -300,7 +300,7 @@
     const OVER_FACTOR = 1.25;
     const EXTRA_FACTOR = 1.035;
 
-    const ids = ["gross", "car", "vpb", "fx", "hours", "util"];
+    const ids = ["gross", "car", "bonus", "fx", "hours", "util"];
     const pln = new Intl.NumberFormat("pl-PL", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     const eur = new Intl.NumberFormat("pl-PL", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     const hrs = new Intl.NumberFormat("pl-PL", { minimumFractionDigits: 0, maximumFractionDigits: 1 });
@@ -324,15 +324,15 @@
     function calc() {
       const gross = read("gross");
       const car = read("car");
-      const vpb = read("vpb");
+      const bonusPct = read("bonus");
       const fx = read("fx");
       const hours = read("hours");
       const utilPct = read("util");
 
       const monthly = gross + car * CAR_FACTOR;
       const yearly = monthly * 12;
-      const afterVpb = yearly * vpb;
-      const afterOver = afterVpb * OVER_FACTOR;
+      const afterBonus = yearly * (1 + bonusPct / 100);
+      const afterOver = afterBonus * OVER_FACTOR;
       const annualPln = afterOver * EXTRA_FACTOR;
       const annualEur = fx > 0 ? annualPln / fx : NaN;
       const billable = hours * (utilPct / 100);
@@ -341,7 +341,7 @@
 
       setText("k1", money(monthly, "PLN"));
       setText("k2", money(yearly, "PLN"));
-      setText("k3", money(afterVpb, "PLN"));
+      setText("k3", money(afterBonus, "PLN"));
       setText("k4", money(afterOver, "PLN"));
       setText("k5", money(annualPln, "PLN"));
       setText("k6", money(annualEur, "EUR"));
