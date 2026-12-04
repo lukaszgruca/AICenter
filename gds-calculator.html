@@ -225,12 +225,16 @@
           <input id="fx" type="number" inputmode="decimal" min="0" step="0.01" value="4.22">
         </label>
         <label class="pole">
-          <span class="etykieta">Available hours<span class="podpis">godziny dostępne w roku, ok. 1760–2000</span></span>
-          <input id="hours" type="number" inputmode="decimal" min="0" step="10" value="1760">
+          <span class="etykieta">Available hours<span class="podpis">godziny dostępne w roku, domyślnie 2080</span></span>
+          <input id="hours" type="number" inputmode="decimal" min="0" step="10" value="2080">
         </label>
         <label class="pole">
-          <span class="etykieta">Utilization %<span class="podpis">domyślnie 70%</span></span>
-          <input id="util" type="number" inputmode="decimal" min="0" max="100" step="1" value="70">
+          <span class="etykieta">Utilization %<span class="podpis">domyślnie 70%. Zmiana przelicza stawkę godzinową.</span></span>
+          <input id="util" type="number" inputmode="decimal" min="0" step="0.1" value="70">
+        </label>
+        <label class="pole">
+          <span class="etykieta">Stawka godzinowa kosztowa<span class="podpis">EUR/h. Zmiana przelicza utylizację.</span></span>
+          <input id="rate" type="number" inputmode="decimal" min="0" step="0.01" value="">
         </label>
       </section>
 
@@ -290,7 +294,7 @@
             </tr>
           </tbody>
         </table>
-        <p class="uwaga">Stawka godzinowa to koszt roczny podzielony przez godziny dostępne pomnożone przez utylizację.</p>
+        <p class="uwaga">Stawka godzinowa = koszt roczny / (godziny w roku × utylizacja). Utylizacja = (koszt roczny / stawka godzinowa) / godziny w roku. Oba pola są edytowalne i przeliczają się nawzajem.</p>
       </section>
     </div>
   </main>
@@ -300,10 +304,13 @@
     const OVER_FACTOR = 1.25;
     const EXTRA_FACTOR = 1.035;
 
-    const ids = ["gross", "car", "bonus", "fx", "hours", "util"];
     const pln = new Intl.NumberFormat("pl-PL", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     const eur = new Intl.NumberFormat("pl-PL", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     const hrs = new Intl.NumberFormat("pl-PL", { minimumFractionDigits: 0, maximumFractionDigits: 1 });
+
+    // Which of the two linked fields the user last set: "util" or "rate".
+    let driver = "util";
+    let syncing = false;
 
     function read(id) {
       const raw = document.getElementById(id).value.replace(",", ".").trim();
@@ -321,42 +328,91 @@
       document.getElementById(id).textContent = text;
     }
 
-    function calc() {
+    function writeInput(id, value, digits) {
+      const el = document.getElementById(id);
+      if (document.activeElement === el) return;
+      if (!Number.isFinite(value)) {
+        el.value = "";
+        return;
+      }
+      const factor = Math.pow(10, digits);
+      const rounded = Math.round(value * factor) / factor;
+      el.value = String(rounded);
+    }
+
+    function annualCost() {
       const gross = read("gross");
       const car = read("car");
       const bonusPct = read("bonus");
       const fx = read("fx");
-      const hours = read("hours");
-      const utilPct = read("util");
-
       const monthly = gross + car * CAR_FACTOR;
       const yearly = monthly * 12;
       const afterBonus = yearly * (1 + bonusPct / 100);
       const afterOver = afterBonus * OVER_FACTOR;
       const annualPln = afterOver * EXTRA_FACTOR;
       const annualEur = fx > 0 ? annualPln / fx : NaN;
-      const billable = hours * (utilPct / 100);
-      const hourlyPln = billable > 0 ? annualPln / billable : NaN;
-      const hourlyEur = billable > 0 ? annualEur / billable : NaN;
-
-      setText("k1", money(monthly, "PLN"));
-      setText("k2", money(yearly, "PLN"));
-      setText("k3", money(afterBonus, "PLN"));
-      setText("k4", money(afterOver, "PLN"));
-      setText("k5", money(annualPln, "PLN"));
-      setText("k6", money(annualEur, "EUR"));
-      setText("rok-eur", Number.isFinite(annualEur) ? eur.format(annualEur) : "—");
-      setText("godz-eur", Number.isFinite(hourlyEur) ? eur.format(hourlyEur) : "—");
-      setText("billable", Number.isFinite(billable) ? hrs.format(billable) + " h" : "—");
-      setText("stawka", Number.isFinite(hourlyEur)
-        ? eur.format(hourlyEur) + " EUR / h · " + pln.format(hourlyPln) + " PLN / h"
-        : "—");
+      return { monthly, yearly, afterBonus, afterOver, annualPln, annualEur };
     }
 
-    ids.forEach(function (id) {
-      document.getElementById(id).addEventListener("input", calc);
+    function recalc() {
+      if (syncing) return;
+      syncing = true;
+      try {
+        const c = annualCost();
+        const hours = read("hours");
+        let utilPct = read("util");
+        let rateEur = read("rate");
+
+        if (driver === "rate") {
+          if (rateEur > 0 && hours > 0 && Number.isFinite(c.annualEur)) {
+            utilPct = (c.annualEur / rateEur) / hours * 100;
+            writeInput("util", utilPct, 2);
+          } else {
+            utilPct = NaN;
+          }
+        } else {
+          const billableFromUtil = hours * (utilPct / 100);
+          if (billableFromUtil > 0 && Number.isFinite(c.annualEur)) {
+            rateEur = c.annualEur / billableFromUtil;
+            writeInput("rate", rateEur, 2);
+          } else {
+            rateEur = NaN;
+          }
+        }
+
+        const billable = hours * (utilPct / 100);
+        const hourlyPln = billable > 0 ? c.annualPln / billable : NaN;
+        const hourlyEur = billable > 0 ? c.annualEur / billable : NaN;
+
+        setText("k1", money(c.monthly, "PLN"));
+        setText("k2", money(c.yearly, "PLN"));
+        setText("k3", money(c.afterBonus, "PLN"));
+        setText("k4", money(c.afterOver, "PLN"));
+        setText("k5", money(c.annualPln, "PLN"));
+        setText("k6", money(c.annualEur, "EUR"));
+        setText("rok-eur", Number.isFinite(c.annualEur) ? eur.format(c.annualEur) : "—");
+        setText("godz-eur", Number.isFinite(hourlyEur) ? eur.format(hourlyEur) : "—");
+        setText("billable", Number.isFinite(billable) ? hrs.format(billable) + " h" : "—");
+        setText("stawka", Number.isFinite(hourlyEur)
+          ? eur.format(hourlyEur) + " EUR / h · " + pln.format(hourlyPln) + " PLN / h"
+          : "—");
+      } finally {
+        syncing = false;
+      }
+    }
+
+    ["gross", "car", "bonus", "fx", "hours"].forEach(function (id) {
+      document.getElementById(id).addEventListener("input", recalc);
     });
-    calc();
+    document.getElementById("util").addEventListener("input", function () {
+      driver = "util";
+      recalc();
+    });
+    document.getElementById("rate").addEventListener("input", function () {
+      driver = "rate";
+      recalc();
+    });
+    recalc();
   </script>
 </body>
 </html>
