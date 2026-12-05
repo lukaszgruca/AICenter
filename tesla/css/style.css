@@ -150,3 +150,8 @@ input[type=range] { width: 100%; accent-color: var(--accent); }
 @media (max-width: 820px) {
   .viewer { min-height: 280px; }
 }
+
+/* v2: podpis licencyjny modelu 3D */
+.credit { position: absolute; right: 12px; top: 12px; max-width: min(460px, 60%); font-size: 11px; line-height: 1.35; color: var(--muted); background: rgba(18,21,27,.62); padding: 4px 10px; border-radius: 8px; text-align: right; z-index: 2; }
+.credit a { color: var(--accent); }
+@media (max-width: 820px) { .credit { left: 10px; right: 10px; max-width: none; top: 8px; text-align: left; font-size: 10.5px; } }
