@@ -421,7 +421,7 @@
     rows.push('<tr><td>od ' + dataPl(ms(meta.realized.od)) + '</td><td>Realized price</td><td><a href="' + meta.realized.url + '" target="_blank" rel="noopener">' + escapeHtml(meta.realized.nazwa) + '</a> (' + escapeHtml(meta.realized.licencja) + ')</td></tr>');
     rows.push('<tr><td>od ' + dataPl(wma[0].x) + '</td><td>200WMA</td><td>liczona w przeglądarce z kursu dziennego</td></tr>');
     rows.push('<tr><td>' + zdarzenia.length + ' wydarzeń</td><td>Wydarzenia, ceny i wpływ %</td><td>opisy: linki przy każdym wydarzeniu; ceny i % – z powyższych danych (plik data/btc-events.json)</td></tr>');
-    rows.push('<tr><td>kontrola</td><td>Zgodność źródeł</td><td>' + escapeHtml(meta.kontrola) + '; dodatkowo porównano z Blockchain.com i Binance BTCUSDT (różnice zwykle 1–2%).</td></tr>');
+    rows.push('<tr><td>kontrola</td><td>Zgodność źródeł</td><td>' + escapeHtml(meta.kontrola) + '; dodatkowo porównano z Blockchain.com (mediana różnic 1–2%, inna pora wyceny dnia) i Binance BTCUSDT (ok. 0,1–0,2%).</td></tr>');
     $('tab-zrodla').innerHTML = rows.join('');
   }
 
