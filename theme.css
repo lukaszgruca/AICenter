@@ -1,0 +1,78 @@
+/* Wspólny ciemny motyw AICenter (jak na zawody-ai.html) */
+:root {
+  --tlo: #0f141a;
+  --tlo-menu: #18202a;
+  --tlo-karta: #171e27;
+  --tlo-wew: #131a22;
+  --tlo-pole: #0f141a;
+  --tlo-aktywne: #2a3746;
+  --tlo-hover: #1d2733;
+  --tlo-akcent: #2f4c6a;
+  --tekst: #e4e9ef;
+  --tekst-menu: #dbe3ec;
+  --tekst-stlumiony: #a9b6c3;
+  --tekst-przycisk: #c9d4df;
+  --tekst-tresc: #c3ced9;
+  --tekst-slaby: #8796a6;
+  --obramowanie: #243041;
+  --obramowanie-2: #33445a;
+  --akcent: #4f7aa3;
+  --akcent-jasny: #8fc1ff;
+}
+
+* { box-sizing: border-box; }
+
+html, body { height: 100%; }
+
+body {
+  margin: 0;
+  display: flex;
+  font-family: system-ui, sans-serif;
+  background: var(--tlo);
+  color: var(--tekst);
+}
+
+.menu {
+  width: 108px;
+  flex: 0 0 108px;
+  background: var(--tlo-menu);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 10px;
+  min-height: 100vh;
+}
+
+.menu a {
+  width: 84px;
+  min-height: 84px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 4px;
+  border-radius: 18px;
+  text-decoration: none;
+  color: var(--tekst-menu);
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.menu a[aria-current="page"] { background: var(--tlo-aktywne); }
+
+.menu svg { width: 46px; height: 46px; }
+
+.menu span {
+  font-size: 15px;
+  font-weight: 650;
+  letter-spacing: 0.06em;
+}
+
+.menu span.dwie-linie { text-align: center; line-height: 1.15; }
+
+@media (max-width: 820px) {
+  .menu { width: 84px; flex-basis: 84px; padding: 12px 6px; }
+  .menu a { width: 72px; min-height: 76px; }
+}

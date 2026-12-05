@@ -5,52 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Zawody vs AI</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2048%2048%22%20fill%3D%22none%22%20stroke%3D%22%238fc1ff%22%20stroke-width%3D%223%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M7%205v36h36%22/%3E%3Ccircle%20cx%3D%2215%22%20cy%3D%2231%22%20r%3D%223%22/%3E%3Ccircle%20cx%3D%2222%22%20cy%3D%2217%22%20r%3D%223%22/%3E%3Ccircle%20cx%3D%2230%22%20cy%3D%2227%22%20r%3D%223%22/%3E%3Ccircle%20cx%3D%2237%22%20cy%3D%2212%22%20r%3D%223%22/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="theme.css">
   <style>
-    * { box-sizing: border-box; }
-    html, body { height: 100%; }
-    body {
-      margin: 0;
-      display: flex;
-      font-family: system-ui, sans-serif;
-      background: #0f141a;
-      color: #e4e9ef;
-    }
-    /* Menu: ten sam układ co na pozostałych stronach, w ciemnych kolorach */
-    .menu {
-      width: 108px;
-      flex: 0 0 108px;
-      background: #18202a;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 12px;
-      padding: 16px 10px;
-      min-height: 100vh;
-    }
-    .menu a {
-      width: 84px;
-      min-height: 84px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      padding: 8px 4px;
-      border-radius: 18px;
-      text-decoration: none;
-      color: #dbe3ec;
-      touch-action: manipulation;
-      -webkit-tap-highlight-color: transparent;
-    }
-    .menu a[aria-current="page"] { background: #2a3746; }
-    .menu svg { width: 46px; height: 46px; }
-    .menu span {
-      font-size: 15px;
-      font-weight: 650;
-      letter-spacing: 0.06em;
-    }
-    .menu span.dwie-linie { text-align: center; line-height: 1.15; }
-    .tresc {
+
+
+
+
+
+.tresc {
       flex: 1;
       min-width: 0;
       padding: 16px 18px 32px;
@@ -63,10 +25,10 @@
       letter-spacing: 0.04em;
     }
     h2 { font-size: 1.1rem; margin: 0 0 10px; }
-    .lead { margin: 0 0 14px; color: #a9b6c3; line-height: 1.45; max-width: 980px; }
+    .lead { margin: 0 0 14px; color: var(--tekst-stlumiony); line-height: 1.45; max-width: 980px; }
     .karta {
-      background: #171e27;
-      border: 1px solid #243041;
+      background: var(--tlo-karta);
+      border: 1px solid var(--obramowanie);
       border-radius: 16px;
       padding: 14px;
       margin-bottom: 16px;
@@ -78,55 +40,54 @@
       min-height: 44px;
       padding: 8px 12px;
       border-radius: 12px;
-      border: 1px solid #33445a;
-      background: #0f141a;
-      color: #e4e9ef;
+      border: 1px solid var(--obramowanie-2);
+      background: var(--tlo);
+      color: var(--tekst);
       font-size: 1rem;
     }
-    .przelacznik { display: inline-flex; border: 1px solid #33445a; border-radius: 12px; overflow: hidden; }
+    .przelacznik { display: inline-flex; border: 1px solid var(--obramowanie-2); border-radius: 12px; overflow: hidden; }
     .przelacznik button, .chip, .maly {
       min-height: 40px;
       border: 0;
-      background: #0f141a;
-      color: #c9d4df;
+      background: var(--tlo);
+      color: var(--tekst-przycisk);
       font: inherit;
       font-size: 0.92rem;
       padding: 6px 12px;
       cursor: pointer;
       touch-action: manipulation;
     }
-    .przelacznik button[aria-pressed="true"] { background: #2f4c6a; color: #fff; }
+    .przelacznik button[aria-pressed="true"] { background: var(--tlo-akcent); color: #fff; }
     .chipy { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 4px; }
-    .chip { border: 1px solid #33445a; border-radius: 999px; }
-    .chip[aria-pressed="true"] { background: #2f4c6a; border-color: #4f7aa3; color: #fff; }
-    .maly { border: 1px solid #33445a; border-radius: 12px; }
-    label.check { display: inline-flex; align-items: center; gap: 6px; font-size: 0.92rem; color: #c9d4df; min-height: 40px; }
-    label.check input { width: 18px; height: 18px; accent-color: #4f7aa3; }
+    .chip { border: 1px solid var(--obramowanie-2); border-radius: 999px; }
+    .chip[aria-pressed="true"] { background: var(--tlo-akcent); border-color: var(--akcent); color: #fff; }
+    .maly { border: 1px solid var(--obramowanie-2); border-radius: 12px; }
+    label.check { display: inline-flex; align-items: center; gap: 6px; font-size: 0.92rem; color: var(--tekst-przycisk); min-height: 40px; }
+    label.check input { width: 18px; height: 18px; accent-color: var(--akcent); }
     .wykres { position: relative; height: min(640px, 72vh); min-height: 380px; }
-    .info { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 16px; margin-top: 10px; font-size: 0.9rem; color: #a9b6c3; }
-    .legenda { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px 18px; margin-top: 12px; padding: 12px; border: 1px solid #243041; border-radius: 12px; background: #131a22; font-size: 0.88rem; line-height: 1.45; color: #c3ced9; }
-    .legenda b { color: #e4e9ef; }
+    .info { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 16px; margin-top: 10px; font-size: 0.9rem; color: var(--tekst-stlumiony); }
+    .legenda { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px 18px; margin-top: 12px; padding: 12px; border: 1px solid var(--obramowanie); border-radius: 12px; background: var(--tlo-wew); font-size: 0.88rem; line-height: 1.45; color: var(--tekst-tresc); }
+    .legenda b { color: var(--tekst); }
     .legenda .kola { display: flex; align-items: flex-end; gap: 14px; margin-top: 6px; }
-    .legenda .kolo { display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 0.8rem; color: #a9b6c3; }
+    .legenda .kolo { display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 0.8rem; color: var(--tekst-stlumiony); }
     .legenda .kolo i { display: block; border-radius: 50%; background: rgba(125,200,255,0.7); border: 1px solid rgba(190,230,255,0.95); }
-    .szczegoly { margin-top: 10px; padding: 10px 12px; border: 1px solid #33445a; border-radius: 12px; background: #0f141a; font-size: 0.88rem; line-height: 1.45; }
+    .szczegoly { margin-top: 10px; padding: 10px 12px; border: 1px solid var(--obramowanie-2); border-radius: 12px; background: var(--tlo); font-size: 0.88rem; line-height: 1.45; }
     .szczegoly b { font-size: 0.98rem; }
     .tabela { overflow-x: auto; }
     table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
-    th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid #243041; vertical-align: top; }
-    th { color: #a9b6c3; font-weight: 600; cursor: pointer; white-space: nowrap; user-select: none; }
+    th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--obramowanie); vertical-align: top; }
+    th { color: var(--tekst-stlumiony); font-weight: 600; cursor: pointer; white-space: nowrap; user-select: none; }
     td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
     tbody tr { cursor: pointer; }
-    tbody tr:hover { background: #1d2733; }
-    .en { color: #8796a6; font-size: 0.82rem; }
+    tbody tr:hover { background: var(--tlo-hover); }
+    .en { color: var(--tekst-slaby); font-size: 0.82rem; }
     .kropka { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; vertical-align: 0; background: rgba(125,200,255,0.7); border: 1px solid rgba(190,230,255,0.95); }
-    .zrodla { line-height: 1.55; color: #c3ced9; font-size: 0.93rem; }
-    .zrodla a { color: #8fc1ff; }
+    .zrodla { line-height: 1.55; color: var(--tekst-tresc); font-size: 0.93rem; }
+    .zrodla a { color: var(--akcent-jasny); }
     .zrodla ul { padding-left: 20px; margin: 6px 0 10px; }
     @media (max-width: 820px) {
-      .menu { width: 84px; flex-basis: 84px; padding: 12px 6px; }
-      .menu a { width: 72px; min-height: 76px; }
-      .tresc { padding: 12px 10px 28px; }
+
+.tresc { padding: 12px 10px 28px; }
       .karta { padding: 10px; }
       .wykres { height: 540px; min-height: 0; }
       th, td { padding: 6px 4px; font-size: 0.84rem; }

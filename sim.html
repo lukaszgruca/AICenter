@@ -4,51 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>SIM</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2048%2048%22%20fill%3D%22none%22%20stroke%3D%22%238fc1ff%22%20stroke-width%3D%222.4%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Crect%20x%3D%224%22%20y%3D%225%22%20width%3D%2240%22%20height%3D%2229%22%20rx%3D%224%22/%3E%3Cpath%20d%3D%22M18%2040h12%22/%3E%3Cpath%20d%3D%22M24%2034v6%22/%3E%3Cpolygon%20points%3D%2215%2C13%2015%2C27%2025%2C20%22%20fill%3D%22%238fc1ff%22%20stroke%3D%22none%22/%3E%3Cpath%20d%3D%22M28%2022c2.2-5%204.4-5%206.6%200s4.4%205%206.6%200%22/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="theme.css">
   <style>
-    * { box-sizing: border-box; }
-    html, body { height: 100%; }
-    body {
-      margin: 0;
-      display: flex;
-      font-family: system-ui, sans-serif;
-      background: #f4f6f8;
-      color: #1f2933;
-    }
-    .menu {
-      width: 108px;
-      flex: 0 0 108px;
-      background: #e4eaf0;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 12px;
-      padding: 16px 10px;
-      min-height: 100vh;
-    }
-    .menu a {
-      width: 84px;
-      min-height: 84px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      padding: 8px 4px;
-      border-radius: 18px;
-      text-decoration: none;
-      color: #1f2933;
-      touch-action: manipulation;
-      -webkit-tap-highlight-color: transparent;
-    }
-    .menu a[aria-current="page"] { background: #cfd9e4; }
-    .menu svg { width: 46px; height: 46px; }
-    .menu span {
-      font-size: 15px;
-      font-weight: 650;
-      letter-spacing: 0.06em;
-    }
-    .menu span.dwie-linie { text-align: center; line-height: 1.15; }
-    .tresc {
+
+.tresc {
       flex: 1;
       min-width: 0;
       padding: 16px 16px 28px;
@@ -62,7 +22,7 @@
     }
     .lead {
       margin: 0 0 14px;
-      color: #3e4c59;
+      color: var(--tekst-stlumiony);
       line-height: 1.4;
     }
     .panel {
@@ -73,10 +33,10 @@
     }
     .panel > * { min-width: 0; max-width: 100%; }
     .karta {
-      background: #fff;
+      background: var(--tlo-karta);
       border-radius: 16px;
       padding: 14px;
-      box-shadow: 0 1px 2px rgba(16, 24, 40, 0.06);
+      border: 1px solid var(--obramowanie);
     }
     label.pole {
       display: block;
@@ -94,14 +54,14 @@
       width: 100%;
       height: 44px;
       margin: 0;
-      accent-color: #345c7a;
+      accent-color: var(--akcent);
     }
     button {
       width: 100%;
       min-height: 52px;
       border: 0;
       border-radius: 14px;
-      background: #345c7a;
+      background: var(--tlo-akcent);
       color: #fff;
       font-size: 1.05rem;
       font-weight: 650;
@@ -117,7 +77,7 @@
       max-width: 100%;
       height: 340px;
       display: block;
-      background: #fbfcfd;
+      background: var(--tlo-pole);
       border-radius: 12px;
     }
     .legenda {
@@ -145,13 +105,13 @@
     th, td {
       text-align: right;
       padding: 10px 8px;
-      border-bottom: 1px solid #e4eaf0;
+      border-bottom: 1px solid var(--obramowanie);
     }
     th:first-child, td:first-child { text-align: left; }
-    th { font-size: 0.92rem; color: #3e4c59; }
+    th { font-size: 0.92rem; color: var(--tekst-stlumiony); }
     .uwaga {
       margin: 10px 0 0;
-      color: #3e4c59;
+      color: var(--tekst-stlumiony);
       font-size: 0.92rem;
       line-height: 1.4;
     }
@@ -159,9 +119,8 @@
       .panel { grid-template-columns: 1fr; }
       th, td { padding: 8px 4px; font-size: 0.86rem; }
       th { overflow-wrap: break-word; hyphens: manual; }
-      .menu { width: 84px; flex-basis: 84px; padding: 12px 6px; }
-      .menu a { width: 72px; min-height: 76px; }
-      canvas { height: 280px; }
+
+canvas { height: 280px; }
     }
   </style>
 </head>
@@ -234,7 +193,7 @@
         <div class="legenda">
           <span><i style="background:rgba(70,110,160,0.7)"></i>cel nieobecny</span>
           <span><i style="background:rgba(196,92,38,0.7)"></i>cel obecny</span>
-          <span><i style="background:#1f2933"></i>próg decyzji</span>
+          <span><i style="background:var(--tekst)"></i>próg decyzji</span>
         </div>
         <table>
           <thead>
@@ -383,7 +342,12 @@
       const yOf = (count) => pad.t + plotH - (count / peak) * plotH;
       const binW = plotW / bins;
 
-      ctx.fillStyle = "rgba(31, 41, 51, 0.06)";
+      const styl = getComputedStyle(document.documentElement);
+      const kolorTekst = styl.getPropertyValue("--tekst").trim() || "#e4e9ef";
+      const kolorStlumiony = styl.getPropertyValue("--tekst-stlumiony").trim() || "#a9b6c3";
+      const kolorOs = styl.getPropertyValue("--obramowanie-2").trim() || "#33445a";
+
+      ctx.fillStyle = "rgba(143, 193, 255, 0.08)";
       const critX = xOf(criterion);
       if (critX < pad.l + plotW) {
         ctx.fillRect(critX, pad.t, pad.l + plotW - critX, plotH);
@@ -393,32 +357,32 @@
         const x = pad.l + i * binW;
         const yn = yOf(noiseBins[i]);
         const ys = yOf(signalBins[i]);
-        ctx.fillStyle = "rgba(70, 110, 160, 0.55)";
+        ctx.fillStyle = "rgba(70, 110, 160, 0.7)";
         ctx.fillRect(x + 1, yn, Math.max(1, binW - 2), pad.t + plotH - yn);
-        ctx.fillStyle = "rgba(196, 92, 38, 0.5)";
+        ctx.fillStyle = "rgba(196, 92, 38, 0.65)";
         ctx.fillRect(x + 1, ys, Math.max(1, binW - 2), pad.t + plotH - ys);
       }
 
-      ctx.strokeStyle = "#1f2933";
+      ctx.strokeStyle = kolorTekst;
       ctx.lineWidth = 2;
       ctx.beginPath();
       ctx.moveTo(critX, pad.t);
       ctx.lineTo(critX, pad.t + plotH);
       ctx.stroke();
 
-      ctx.fillStyle = "#1f2933";
+      ctx.fillStyle = kolorTekst;
       ctx.font = "13px system-ui, sans-serif";
       ctx.textAlign = "center";
       ctx.fillText("próg", Math.min(Math.max(critX, pad.l + 16), pad.l + plotW - 16), pad.t - 4);
 
-      ctx.strokeStyle = "#c5ced6";
+      ctx.strokeStyle = kolorOs;
       ctx.lineWidth = 1;
       ctx.beginPath();
       ctx.moveTo(pad.l, pad.t + plotH);
       ctx.lineTo(pad.l + plotW, pad.t + plotH);
       ctx.stroke();
 
-      ctx.fillStyle = "#3e4c59";
+      ctx.fillStyle = kolorStlumiony;
       ctx.textAlign = "center";
       const ticks = [];
       for (let t = Math.ceil(xMin); t <= Math.floor(xMax); t++) ticks.push(t);
