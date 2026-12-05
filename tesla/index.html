@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Konfigurator Model 3 Highland Performance — folia i body kit 3D</title>
+  <meta name="description" content="Interaktywny konfigurator 3D: kolor folii, wykończenie, body kit, felgi i obniżenie dla Tesli Model 3 Highland Performance. Stylizowany model proceduralny.">
+  <meta name="color-scheme" content="dark">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%278%27 fill=%27%235b9bff%27/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../theme.css">
+  <link rel="stylesheet" href="css/style.css">
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "./vendor/three/three.module.js",
+      "three/addons/": "./vendor/three/examples/jsm/"
+    }
+  }
+  </script>
+</head>
+<body>
+  <nav class="menu" aria-label="Menu podstron">
+    <a href="../sim.html" aria-label="SIM">
+      <svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="4" y="5" width="40" height="29" rx="4"></rect>
+        <path d="M18 40h12"></path>
+        <path d="M24 34v6"></path>
+        <polygon points="15,13 15,27 25,20" fill="currentColor" stroke="none"></polygon>
+        <path d="M28 22c2.2-5 4.4-5 6.6 0s4.4 5 6.6 0"></path>
+      </svg>
+      <span>SIM</span>
+    </a>
+    <a href="../calculator.html" aria-label="Calculator">
+      <svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="9" y="4" width="30" height="40" rx="4"></rect>
+        <rect x="14" y="9" width="20" height="8" rx="1.5"></rect>
+        <path d="M16 24h4M22 24h4M28 24h4"></path>
+        <path d="M16 30h4M22 30h4M28 30h4"></path>
+        <path d="M16 36h4M22 36h10"></path>
+      </svg>
+      <span>Calculator</span>
+    </a>
+    <a href="../zawody-ai.html" aria-label="Zawody vs AI">
+      <svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M7 5v36h36"></path>
+        <circle cx="15" cy="31" r="3"></circle>
+        <circle cx="22" cy="17" r="3"></circle>
+        <circle cx="30" cy="27" r="3"></circle>
+        <circle cx="37" cy="12" r="3"></circle>
+      </svg>
+      <span class="dwie-linie">Zawody<br>vs AI</span>
+    </a>
+    <a href="../bitcoin.html" aria-label="Bitcoin">
+      <svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="24" cy="24" r="19"></circle>
+        <path d="M19 15h7a4.5 4.5 0 0 1 0 9h-7"></path>
+        <path d="M19 24h8a5 5 0 0 1 0 10h-8"></path>
+        <path d="M19 13v23"></path>
+        <path d="M22 11v4M27 11v4M22 34v3M27 34v3"></path>
+      </svg>
+      <span>Bitcoin</span>
+    </a>
+    <a href="../tesla/" aria-current="page" aria-label="Tesla">
+      <svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M6 30.5v-2.4c0-1.1.7-2 1.8-2.3l2.5-6.6C11.2 16.4 13.2 14.5 16 14.5h13.6c2.5 0 4.5 1.3 5.7 3.5l3.7 6.7c1.4.3 2.5 1.5 2.5 2.9v2.9"></path>
+        <path d="M16.2 14.7l1.2 7.8h16.8"></path>
+        <path d="M26.8 14.7v7.8"></path>
+        <circle cx="15.5" cy="30.5" r="3.8"></circle>
+        <circle cx="34.2" cy="30.5" r="3.8"></circle>
+      </svg>
+      <span>Tesla</span>
+    </a>
+  </nav>
+
+  <div class="tresc">
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true"></span>
+      <div>
+        <h1>Konfigurator Model 3 <em>Highland Performance</em></h1>
+        <p>Folia · body kit · felgi · obniżenie — model 3D (stylizowany)</p>
+      </div>
+    </div>
+    <nav class="actions" aria-label="Akcje">
+      <a class="btn btn-ghost" href="#info">Body kity ↓</a>
+      <button id="btn-share" class="btn" title="Skopiuj link z konfiguracją">Kopiuj link</button>
+      <button id="btn-png" class="btn" title="Zapisz zrzut ekranu jako PNG">Zrzut PNG</button>
+      <button id="btn-reset" class="btn btn-ghost" title="Przywróć ustawienia fabryczne Performance">Reset</button>
+    </nav>
+  </header>
+
+  <main class="app">
+    <section class="viewer" aria-label="Podgląd 3D">
+      <canvas id="gl" aria-label="Model 3D samochodu"></canvas>
+      <div class="loading" id="loading">Ładowanie sceny 3D…</div>
+      <div class="views" role="toolbar" aria-label="Widoki kamery">
+        <button data-view="front34">Przód 3/4</button>
+        <button data-view="side">Bok</button>
+        <button data-view="rear34">Tył 3/4</button>
+        <button data-view="front">Przód</button>
+        <button data-view="rear">Tył</button>
+        <button data-view="top">Góra</button>
+        <button id="btn-rotate" aria-pressed="false">Auto-obrót</button>
+      </div>
+      <div class="hint">Przeciągnij – obrót · kółko / szczypanie – zoom</div>
+      <div class="webgl-error" id="webgl-error" hidden>Ta przeglądarka nie obsługuje WebGL – podgląd 3D jest niedostępny.</div>
+    </section>
+
+    <aside class="panel" id="panel" aria-label="Panel konfiguracji"></aside>
+  </main>
+
+  <section class="info" id="info">
+    <div class="wrap">
+      <h2>Najlepsze body kity dla Highland Performance</h2>
+      <p class="lead">Przegląd realnych produktów do Model 3 Highland (2024+), stan z grudnia 2026. Ceny podajemy tylko tam, gdzie znaleźliśmy je w źródłach — to ceny sklepowe z konkretnych dat i walut (bez wysyłki, podatków i montażu), mogą się zmienić. Zawsze sprawdź zgodność z wersją Performance przed zakupem.</p>
+
+      <div class="cards">
+        <article class="card">
+          <header><h3>Unplugged Performance</h3><span class="tag">Karbon prepreg · CFD</span></header>
+          <p>Pełny „Full Aero Kit" dedykowany wyłącznie Highland Performance: przedni lip, canardy, deflektory, dolny dyfuzor, progi, tylne spaty, wstawka dyfuzora i skrzydło „Ascension-R". Producent deklaruje 426 lbf (ok. 1896 N) docisku przy +1,93% oporu (dane producenta). Elementy można kupować osobno; wykończenie satyna lub połysk.</p>
+          <ul class="prices">
+            <li><span>Pełny kit (cena premierowa, 2024)</span><b>7 430 USD</b></li>
+            <li><span>Przód (lip, canardy, deflektory, dyfuzor)</span><b>3 050 USD</b></li>
+            <li><span>Progi</span><b>od 995 USD</b></li>
+            <li><span>Dyfuzor / wstawka tylna</span><b>595 / 395 USD</b></li>
+            <li><span>Skrzydło tylne</span><b>2 695 USD</b></li>
+            <li><span>Pełny kit – sklep UK (z VAT)</span><b>7 695 GBP</b></li>
+          </ul>
+          <p class="src">Źródła: <a href="https://www.carscoops.com/2024/12/unplugged-is-here-to-make-the-tesla-model-3-performance-look-like-a-track-toy/" target="_blank" rel="noopener">Carscoops (12.2024)</a> · <a href="https://www.pwrd.uk/products/tesla-model-3-performance-2024-carbon-fibre-full-aero-kit" target="_blank" rel="noopener">Unplugged UK (pwrd.uk)</a> — na stronie UK przy sprawdzeniu: brak stanu magazynowego, premiera „w 2026".</p>
+        </article>
+
+        <article class="card">
+          <header><h3>ADRO</h3><span class="tag">Karbon (wet carbon) · skan 3D</span></header>
+          <p>Karbonowy zestaw do Highland z osobnymi elementami: przedni lip (osobna wersja do Performance!), spoiler bagażnika (pasuje do Highland i Performance), dyfuzor i progi. Producent podaje wyniki CFD dla kompletu 4 części: −3,25% oporu i +846 N docisku (dane producenta).</p>
+          <ul class="prices">
+            <li><span>Przedni lip – Highland Performance</span><b>1 090 USD</b></li>
+            <li><span>Spoiler karbonowy – Highland / Performance</span><b>790 USD</b></li>
+            <li><span>Przedni lip – Highland (nie do Performance)</span><b>990 USD</b></li>
+            <li><span>Dyfuzor tylny (cena katalogowa, sprawdź wersję)</span><b>1 290 USD</b></li>
+          </ul>
+          <p class="src">Źródła: <a href="https://adro.com/products/tesla-model-3-highland-performance-carbon-fiber-front-lip" target="_blank" rel="noopener">lip Performance</a> · <a href="https://adro.com/products/tesla-model-3-highland-carbon-fiber-spoiler" target="_blank" rel="noopener">spoiler</a> · <a href="https://adro.com/products/tesla-model-3-highland-carbon-fiber-front-lip" target="_blank" rel="noopener">lip Highland</a> · <a href="https://adro.com/products/tesla-model-3-highland" target="_blank" rel="noopener">kit Highland</a> · <a href="https://shop.com/products/8475682275484/tesla-model-3-highland-carbon-fiber-front-lip" target="_blank" rel="noopener">dyfuzor (listing)</a></p>
+        </article>
+
+        <article class="card">
+          <header><h3>Maxton Design</h3><span class="tag">ABS · producent z Polski</span></header>
+          <p>Tak — Maxton ma części do Highland, w tym dedykowane przednie splittery do wersji Performance (V.1 i V.2, kod TE-MODEL3-1F-PFC-…). Zestaw splitterów do Highland (przód, progi, tył, „Spoiler Cap 3D") jest z ABS w czarnym połysku, projektowany ze skanów 3D. Uwaga: zestaw jest opisany jako „Highland (2023-)" — przy tylnym dyfuzorze V.2 jeden z norweskich sklepów zaznacza, że nie pasuje do Performance, więc zgodność każdej części sprawdzaj osobno.</p>
+          <ul class="prices">
+            <li><span>Przedni splitter V.2 Performance (USA)</span><b>305,99 USD</b></li>
+            <li><span>Przedni splitter V.2 Performance (UK)</span><b>199,93 EUR</b></li>
+            <li><span>Przedni splitter V.1 Performance (Kanada)</span><b>468 CAD</b></li>
+            <li><span>Zestaw splitterów Highland (4 elementy)</span><b>758 USD</b></li>
+            <li><span>Ten sam zestaw – sklep NL (z VAT)</span><b>899 EUR</b></li>
+          </ul>
+          <p class="src">Źródła: <a href="https://maxtondesign.com/products/front-splitter-v-2-compatible-with-tesla-model-3-performance-mk1-facelift" target="_blank" rel="noopener">splitter V.2 Performance</a> · <a href="https://maxtondesignusa.net/products/front-splitter-v-2-tesla-model-3-performance-mk1-facelift" target="_blank" rel="noopener">USA</a> · <a href="https://www.maxtondesign.co.uk/body-kits/tesla/tesla-model-3/tesla-model-3-mk-1-project-highland-facelift/tesla-model-3-mk-1-project-highland-facelift-performance/front-splitter-v.2-tesla-model-3-performance-mk1-facelift" target="_blank" rel="noopener">UK</a> · <a href="https://maxtondesign.ca/products/tesla-model-3-performance-facelift-front-splitter-v1" target="_blank" rel="noopener">Kanada</a> · <a href="https://maxtondesign.com/products/set-of-splitters-compatible-with-tesla-model-3-project-highlandfacelift" target="_blank" rel="noopener">zestaw splitterów</a> · <a href="https://teslastuff.nl/product/maxton-set-of-splitters-tesla-model-3-project-highland-facelift/" target="_blank" rel="noopener">TeslaStuff.nl</a> · <a href="https://www.bilkomponenter.no/products/bakre-diffusor-v2-tesla-model-3-highland---maxton-design" target="_blank" rel="noopener">uwaga o dyfuzorze (bilkomponenter.no)</a></p>
+        </article>
+      </div>
+
+      <div class="note">
+        <h3>Jak czytać „style" w konfiguratorze</h3>
+        <p>Warianty „Styl Maxton / Unplugged / ADRO" w aplikacji to <strong>własne, uproszczone kształty inspirowane</strong> charakterem tych kitów (np. splitter z listwą, canardy, dyfuzor z żebrami) — nie są wiernymi kopiami, nie używają logotypów i nie wiążą się z tymi firmami. Wygląd „karbon" to proceduralna tekstura, a nie zdjęcie produktu.</p>
+      </div>
+    </div>
+  </section>
+
+  <footer class="foot">
+    <div class="wrap">
+      <p><strong>Model 3D:</strong> w pełni proceduralny (kod JavaScript + Three.js, licencja MIT) — bez zewnętrznych modeli i bez zasobów chronionych prawem autorskim. Nie jest to oficjalny ani wierny model pojazdu.</p>
+      <p>Niezależny projekt hobbystyczny, niepowiązany z Tesla, Inc. ani z producentami wymienionych kitów. Tesla i Model 3 to znaki towarowe Tesla, Inc. Informacje o produktach i cenach pochodzą z publicznych stron wskazanych w źródłach i mogą być nieaktualne. Przed montażem sprawdź zgodność z homologacją i przepisami w swoim kraju.</p>
+    </div>
+  </footer>
+
+  <script type="module" src="js/main.js"></script>
+  </div>
+</body>
+</html>
