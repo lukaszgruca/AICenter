@@ -16,7 +16,15 @@
   "outlook_en": "Much faster than average",
   "outlook_pl": "Znacznie szybciej niż średnio",
   "openings_per_year": 95300,
-  "projection_source": "BLS Employment Projections 2025-2035 (via O*NET OnLine)"
+  "projection_source": "BLS Employment Projections 2025-2035 (via O*NET OnLine)",
+  "pl_short": "Programista",
+  "desc_en": "Research, design, and develop computer and network software or specialized utility programs. Analyze user needs and develop software solutions, applying principles and techniques of computer science, engineering, and mathematical analysis. Update software or enhance existing software capabilities. May work with computer hardware engineers to integrate hardware and software systems, and develop specifications and performance requirements. May maintain databases within an application area, working individually or coordinating database development as part of a team.",
+  "desc_pl": "Projektuje, pisze i rozwija oprogramowanie oraz aplikacje, analizując potrzeby użytkowników.",
+  "iwa_coverage_pct": 75,
+  "physical_pct": 4,
+  "ai_reason_pl": "Wg danych Microsoftu czynności odpowiadające ok. 75% pracy w tym zawodzie pojawiają się w rozmowach z AI (Copilot); zadania fizyczne to ok. 4%. Główne czynności (ocena specyfikacji technicznych, projektowanie systemów, doradzanie w sprawach technologii) są często obecne w rozmowach z AI, ale kierowanie ludźmi i zespołami technicznymi (ok. 8% każde) prawie się w nich nie pojawia.",
+  "desc_source": "O*NET OnLine (opis zawodu)",
+  "ai_reason_source": "Microsoft Research working-with-ai v1.1 (IWA, wagi SOC–IWA, zadania fizyczne) + O*NET"
  },
  {
   "soc": "15-1254",
@@ -35,7 +43,15 @@
   "outlook_en": "Average",
   "outlook_pl": "Średnio",
   "openings_per_year": 5300,
-  "projection_source": "BLS Employment Projections 2025-2035 (via O*NET OnLine)"
+  "projection_source": "BLS Employment Projections 2025-2035 (via O*NET OnLine)",
+  "pl_short": "Web developer",
+  "desc_en": "Develop and implement websites, web applications, application databases, and interactive web interfaces. Evaluate code to ensure that it is properly structured, meets industry standards, and is compatible with browsers and devices. Optimize website performance, scalability, and server-side code and processes. May develop website infrastructure and integrate websites with other computer applications.",
+  "desc_pl": "Tworzy strony i aplikacje internetowe, bazy danych i interaktywne interfejsy oraz sprawdza poprawność kodu.",
+  "iwa_coverage_pct": 89,
+  "physical_pct": 0,
+  "ai_reason_pl": "Wg danych Microsoftu czynności odpowiadające ok. 89% pracy w tym zawodzie pojawiają się w rozmowach z AI (Copilot); zadania fizyczne to ok. 0%. Projektowanie aplikacji, przetwarzanie danych online, testowanie i dokumentowanie to w całości czynności, w których użytkownicy chętnie korzystają z AI.",
+  "desc_source": "O*NET OnLine (opis zawodu)",
+  "ai_reason_source": "Microsoft Research working-with-ai v1.1 (IWA, wagi SOC–IWA, zadania fizyczne) + O*NET"
  },
  {
   "soc": "15-2051",
@@ -54,7 +70,15 @@
   "outlook_en": "Much faster than average",
   "outlook_pl": "Znacznie szybciej niż średnio",
   "openings_per_year": 24800,
-  "projection_source": "BLS Employment Projections 2025-2035 (via O*NET OnLine)"
+  "projection_source": "BLS Employment Projections 2025-2035 (via O*NET OnLine)",
+  "pl_short": "Analityk danych",
+  "desc_en": "Develop and implement a set of techniques or analytics applications to transform raw data into meaningful information using data-oriented programming languages and visualization software. Apply data mining, data modeling, natural language processing, and machine learning to extract and analyze information from large structured and unstructured datasets. Visualize, interpret, and report data findings. May create dynamic data reports. Also see: Business Intelligence Analysts , Clinical Data Managers Summary Details More Custom Easy Read Veterans Español Custom Easy Read Veterans Español See the easy-read overview for Data Scientists at My Next Move You will be leaving O*NET OnLine to visit our sister site My Next Move. You can return by using the Back button in your browser, or by choosing “O*NET OnLine” from the O*NET Sites menu at the bottom of any page in My Next Move. Yes, let’s go No, stay here Don’t ask again this session See the easy-read overview for Data Scientists at My Next Move for Veterans You will be leaving O*NET OnLine to visit our sister site My Next Move for Veterans. You can return by using the Back button in your browser, or by choosing “O*NET OnLine” from the O*NET Sites menu at the bottom of any page in My Next Move for Veterans. Yes, let’s go No, stay here Don’t ask again this session Ver la perspectiva general fácil de leer para Científico de Datos en Mi Próximo Paso Saldrá de O*NET OnLine para visitar nuestro sitio afiliado Mi Próximo Paso. Puede regresar usando el botón Atrás en su navegador, o eligiendo “O*NET OnLine” en el menú Sitios O*NET en la parte inferior de cualquier página en Mi Próximo Paso. Sí, vamos No, quédate aquí No preguntar de nuevo para esta sesión Contents Occupation-Specific Information Overview Tasks Occupational Requirements Work Activities Detailed Work Activities Work Context Experience Requirements Job Zone Training & Credentials Apprenticeship Worker Requirements Software Skills Essential Skills Transferable Skills Knowledge Education Worker Characteristics Abilities Interests Work Styles Workforce Characteristics Wages & Employment Job Openings More Information Related Occupations Professional Associations Occupation-Specific Information",
+  "desc_pl": "Zamienia surowe dane w użyteczne informacje przy pomocy analityki i programowania.",
+  "iwa_coverage_pct": 77,
+  "physical_pct": 0,
+  "ai_reason_pl": "Wg danych Microsoftu czynności odpowiadające ok. 77% pracy w tym zawodzie pojawiają się w rozmowach z AI (Copilot); zadania fizyczne to ok. 0%. Najważniejsze czynności (procedury, analiza rynku, przetwarzanie i kontrola jakości danych, prezentacja wyników) są dobrze pokryte w rozmowach z AI; poza nimi zostaje m.in. projektowanie baz danych.",
+  "desc_source": "O*NET OnLine (opis zawodu)",
+  "ai_reason_source": "Microsoft Research working-with-ai v1.1 (IWA, wagi SOC–IWA, zadania fizyczne) + O*NET"
  },
  {
   "soc": "15-1212",
@@ -73,7 +97,15 @@
   "outlook_en": "Much faster than average",
   "outlook_pl": "Znacznie szybciej niż średnio",
   "openings_per_year": 14100,
-  "projection_source": "BLS Employment Projections 2025-2035 (via O*NET OnLine)"
+  "projection_source": "BLS Employment Projections 2025-2035 (via O*NET OnLine)",
+  "pl_short": "Cyberbezpieczeństwo",
+  "desc_en": "Plan, implement, upgrade, or monitor security measures for the protection of computer networks and information. Assess system vulnerabilities for security risks and propose and implement risk mitigation strategies. May ensure appropriate security controls are in place that will safeguard digital files and vital electronic infrastructure. May respond to computer security breaches and viruses.",
+  "desc_pl": "Planuje, wdraża i monitoruje zabezpieczenia sieci i systemów komputerowych oraz szuka w nich luk.",
+  "iwa_coverage_pct": 53,
+  "physical_pct": 0,
+  "ai_reason_pl": "Wg danych Microsoftu czynności odpowiadające ok. 53% pracy w tym zawodzie pojawiają się w rozmowach z AI (Copilot); zadania fizyczne to ok. 0%. Największa czynność, czyli wdrażanie zabezpieczeń (ok. 24%), prawie nie występuje w rozmowach z AI, a wspierane są głównie procedury, testy i bieżące uczenie się.",
+  "desc_source": "O*NET OnLine (opis zawodu)",
+  "ai_reason_source": "Microsoft Research working-with-ai v1.1 (IWA, wagi SOC–IWA, zadania fizyczne) + O*NET"
  },
  {
   "soc": "15-1232",
@@ -92,7 +124,15 @@
   "outlook_en": "Decline",
   "outlook_pl": "Spadek",
   "openings_per_year": 39700,
-  "projection_source": "BLS Employment Projections 2025-2035 (via O*NET OnLine)"
+  "projection_source": "BLS Employment Projections 2025-2035 (via O*NET OnLine)",
+  "pl_short": "Wsparcie IT",
+  "desc_en": "Provide technical assistance to computer users. Answer questions or resolve computer problems for clients in person, via telephone, or electronically. May provide assistance concerning the use of computer hardware and software, including printing, installation, word processing, electronic mail, and operating systems.",
+  "desc_pl": "Pomaga użytkownikom komputerów rozwiązywać problemy osobiście, telefonicznie lub zdalnie.",
+  "iwa_coverage_pct": 88,
+  "physical_pct": 26,
+  "ai_reason_pl": "Wg danych Microsoftu czynności odpowiadające ok. 88% pracy w tym zawodzie pojawiają się w rozmowach z AI (Copilot); zadania fizyczne to ok. 26%. Prawie wszystkie czynności (konfiguracja systemów, rozwiązywanie problemów, doradztwo technologiczne) są obecne w rozmowach z AI; hamulcem jest praca fizyczna przy sprzęcie na miejscu.",
+  "desc_source": "O*NET OnLine (opis zawodu)",
+  "ai_reason_source": "Microsoft Research working-with-ai v1.1 (IWA, wagi SOC–IWA, zadania fizyczne) + O*NET"
  },
  {
   "soc": "15-1251",
@@ -111,7 +151,15 @@
   "outlook_en": "Decline",
   "outlook_pl": "Spadek",
   "openings_per_year": 4400,
-  "projection_source": "BLS Employment Projections 2025-2035 (via O*NET OnLine)"
+  "projection_source": "BLS Employment Projections 2025-2035 (via O*NET OnLine)",
+  "pl_short": "Programista",
+  "desc_en": "Create, modify, and test the code and scripts that allow computer applications to run. Work from specifications drawn up by software and web developers or other individuals. May develop and write computer programs to store, locate, and retrieve specific documents, data, and information.",
+  "desc_pl": "Tworzy, zmienia i testuje kod oraz skrypty według specyfikacji przygotowanych przez inżynierów i deweloperów.",
+  "iwa_coverage_pct": 86,
+  "physical_pct": 0,
+  "ai_reason_pl": "Wg danych Microsoftu czynności odpowiadające ok. 86% pracy w tym zawodzie pojawiają się w rozmowach z AI (Copilot); zadania fizyczne to ok. 0%. Projektowanie, testowanie i programowanie, czyli ok. połowa czynności, to typowe zadania, z którymi ludzie przychodzą do AI.",
+  "desc_source": "O*NET OnLine (opis zawodu)",
+  "ai_reason_source": "Microsoft Research working-with-ai v1.1 (IWA, wagi SOC–IWA, zadania fizyczne) + O*NET"
  },
  {
   "soc": "15-2021",
@@ -130,7 +178,15 @@
   "outlook_en": "Slower than average",
   "outlook_pl": "Wolniej niż średnio",
   "openings_per_year": 100,
-  "projection_source": "BLS Employment Projections 2025-2035 (via O*NET OnLine)"
+  "projection_source": "BLS Employment Projections 2025-2035 (via O*NET OnLine)",
+  "pl_short": "Matematyk",
+  "desc_en": "Conduct research in fundamental mathematics or in application of mathematical techniques to science, management, and other fields. Solve problems in various fields using mathematical methods.",
+  "desc_pl": "Prowadzi badania w matematyce podstawowej i stosowanej oraz rozwiązuje problemy w naukach i zarządzaniu.",
+  "iwa_coverage_pct": 100,
+  "physical_pct": 0,
+  "ai_reason_pl": "Wg danych Microsoftu czynności odpowiadające ok. 100% pracy w tym zawodzie pojawiają się w rozmowach z AI (Copilot); zadania fizyczne to ok. 0%. Wszystkie czynności tego zawodu, od analizy danych metodami matematycznymi (ok. 40%) po prezentowanie badań, występują w rozmowach z AI.",
+  "desc_source": "O*NET OnLine (opis zawodu)",
+  "ai_reason_source": "Microsoft Research working-with-ai v1.1 (IWA, wagi SOC–IWA, zadania fizyczne) + O*NET"
  },
  {
   "soc": "29-1141",
@@ -149,7 +205,15 @@
   "outlook_en": "Faster than average",
   "outlook_pl": "Szybciej niż średnio",
   "openings_per_year": 180800,
-  "projection_source": "BLS Employment Projections 2025-2035 (via O*NET OnLine)"
+  "projection_source": "BLS Employment Projections 2025-2035 (via O*NET OnLine)",
+  "pl_short": "Pielęgniarka",
+  "desc_en": "Assess patient health problems and needs, develop and implement nursing care plans, and maintain medical records. Administer nursing care to ill, injured, convalescent, or disabled patients. May advise patients on health maintenance and disease prevention or provide case management. Licensing or registration required.",
+  "desc_pl": "Ocenia potrzeby pacjentów, prowadzi plany opieki pielęgniarskiej, podaje leczenie i prowadzi dokumentację.",
+  "iwa_coverage_pct": 28,
+  "physical_pct": 31,
+  "ai_reason_pl": "Wg danych Microsoftu czynności odpowiadające ok. 28% pracy w tym zawodzie pojawiają się w rozmowach z AI (Copilot); zadania fizyczne to ok. 31%. Dominują monitorowanie pacjentów, konsultacje z personelem, dokumentacja i zabiegi przy łóżku, które prawie nie pojawiają się w rozmowach z AI; analiza danych medycznych jest jedną z niewielu pokrytych czynności.",
+  "desc_source": "O*NET OnLine (opis zawodu)",
+  "ai_reason_source": "Microsoft Research working-with-ai v1.1 (IWA, wagi SOC–IWA, zadania fizyczne) + O*NET"
  },
  {
   "soc": "29-1171",
@@ -168,7 +232,15 @@
   "outlook_en": "Much faster than average",
   "outlook_pl": "Znacznie szybciej niż średnio",
   "openings_per_year": 29400,
-  "projection_source": "BLS Employment Projections 2025-2035 (via O*NET OnLine)"
+  "projection_source": "BLS Employment Projections 2025-2035 (via O*NET OnLine)",
+  "pl_short": "Pielęgniarka NP",
+  "desc_en": "Diagnose and treat acute, episodic, or chronic illness, independently or as part of a healthcare team. May focus on health promotion and disease prevention. May order, perform, or interpret diagnostic tests such as lab work and x rays. May prescribe medication. Must be registered nurses who have specialized graduate education.",
+  "desc_pl": "Diagnozuje i leczy choroby ostre i przewlekłe, samodzielnie lub w zespole medycznym.",
+  "iwa_coverage_pct": 31,
+  "physical_pct": 42,
+  "ai_reason_pl": "Wg danych Microsoftu czynności odpowiadające ok. 31% pracy w tym zawodzie pojawiają się w rozmowach z AI (Copilot); zadania fizyczne to ok. 42%. Leczenie, przepisywanie terapii i diagnozowanie (ponad 30% czynności) prawie nie występują w rozmowach z AI; widoczne są głównie doradztwo i aktualizowanie wiedzy.",
+  "desc_source": "O*NET OnLine (opis zawodu)",
+  "ai_reason_source": "Microsoft Research working-with-ai v1.1 (IWA, wagi SOC–IWA, zadania fizyczne) + O*NET"
  },
  {
   "soc": "29-1215",
@@ -187,7 +259,15 @@
   "outlook_en": "Average",
   "outlook_pl": "Średnio",
   "openings_per_year": 2900,
-  "projection_source": "BLS Employment Projections 2025-2035 (via O*NET OnLine)"
+  "projection_source": "BLS Employment Projections 2025-2035 (via O*NET OnLine)",
+  "pl_short": "Lekarz rodzinny",
+  "desc_en": "Diagnose, treat, and provide preventive care to individuals and families across the lifespan. May refer patients to specialists when needed for further diagnosis or treatment.",
+  "desc_pl": "Diagnozuje, leczy i prowadzi profilaktykę u pacjentów w każdym wieku, kieruje do specjalistów.",
+  "iwa_coverage_pct": 35,
+  "physical_pct": 31,
+  "ai_reason_pl": "Wg danych Microsoftu czynności odpowiadające ok. 35% pracy w tym zawodzie pojawiają się w rozmowach z AI (Copilot); zadania fizyczne to ok. 31%. Badanie pacjentów, zabiegi, przepisywanie leczenia i dokumentacja w danych Microsoftu praktycznie nie pojawiają się w rozmowach z AI, a część pracy jest fizyczna.",
+  "desc_source": "O*NET OnLine (opis zawodu)",
+  "ai_reason_source": "Microsoft Research working-with-ai v1.1 (IWA, wagi SOC–IWA, zadania fizyczne) + O*NET"
  },
  {
   "soc": "29-1242",
@@ -206,7 +286,15 @@
   "outlook_en": "Average",
   "outlook_pl": "Średnio",
   "openings_per_year": 400,
-  "projection_source": "BLS Employment Projections 2025-2035 (via O*NET OnLine)"
+  "projection_source": "BLS Employment Projections 2025-2035 (via O*NET OnLine)",
+  "pl_short": "Chirurg ortopeda",
+  "desc_en": "Diagnose and perform surgery to treat and prevent rheumatic and other diseases in the musculoskeletal system.",
+  "desc_pl": "Diagnozuje i leczy urazy i choroby układu kostno-stawowego, w tym operacyjnie.",
+  "iwa_coverage_pct": 27,
+  "physical_pct": 55,
+  "ai_reason_pl": "Wg danych Microsoftu czynności odpowiadające ok. 27% pracy w tym zawodzie pojawiają się w rozmowach z AI (Copilot); zadania fizyczne to ok. 55%. Leczenie (ok. 14%) i diagnozowanie to czynności z minimalną obecnością w rozmowach z AI, a ponad połowa pracy to zadania fizyczne.",
+  "desc_source": "O*NET OnLine (opis zawodu)",
+  "ai_reason_source": "Microsoft Research working-with-ai v1.1 (IWA, wagi SOC–IWA, zadania fizyczne) + O*NET"
  },
  {
   "soc": "29-1051",
@@ -225,7 +313,15 @@
   "outlook_en": "Faster than average",
   "outlook_pl": "Szybciej niż średnio",
   "openings_per_year": 12500,
-  "projection_source": "BLS Employment Projections 2025-2035 (via O*NET OnLine)"
+  "projection_source": "BLS Employment Projections 2025-2035 (via O*NET OnLine)",
+  "pl_short": "Farmaceuta",
+  "desc_en": "Dispense drugs prescribed by physicians and other health practitioners and provide information to patients about medications and their use. May advise physicians and other health practitioners on the selection, dosage, interactions, and side effects of medications.",
+  "desc_pl": "Wydaje leki przepisane przez lekarzy i informuje pacjentów o ich stosowaniu.",
+  "iwa_coverage_pct": 62,
+  "physical_pct": 22,
+  "ai_reason_pl": "Wg danych Microsoftu czynności odpowiadające ok. 62% pracy w tym zawodzie pojawiają się w rozmowach z AI (Copilot); zadania fizyczne to ok. 22%. Wyjaśnianie informacji medycznych, doradzanie pacjentom i przygotowywanie mieszanin to czynności obecne w rozmowach z AI, mniej – prowadzenie dokumentacji.",
+  "desc_source": "O*NET OnLine (opis zawodu)",
+  "ai_reason_source": "Microsoft Research working-with-ai v1.1 (IWA, wagi SOC–IWA, zadania fizyczne) + O*NET"
  },
  {
   "soc": "29-1021",
@@ -244,7 +340,15 @@
   "outlook_en": "Faster than average",
   "outlook_pl": "Szybciej niż średnio",
   "openings_per_year": 4200,
-  "projection_source": "BLS Employment Projections 2025-2035 (via O*NET OnLine)"
+  "projection_source": "BLS Employment Projections 2025-2035 (via O*NET OnLine)",
+  "pl_short": "Dentysta",
+  "desc_en": "Examine, diagnose, and treat diseases, injuries, and malformations of teeth and gums. May treat diseases of nerve, pulp, and other dental tissues affecting oral hygiene and retention of teeth. May fit dental appliances or provide preventive care.",
+  "desc_pl": "Bada, diagnozuje i leczy choroby zębów i dziąseł.",
+  "iwa_coverage_pct": 14,
+  "physical_pct": 74,
+  "ai_reason_pl": "Wg danych Microsoftu czynności odpowiadające ok. 14% pracy w tym zawodzie pojawiają się w rozmowach z AI (Copilot); zadania fizyczne to ok. 74%. Leczenie (ok. 27%) i obsługa sprzętu medycznego (ok. 14%) to praca manualna, która w danych Microsoftu prawie nie występuje w rozmowach z AI.",
+  "desc_source": "O*NET OnLine (opis zawodu)",
+  "ai_reason_source": "Microsoft Research working-with-ai v1.1 (IWA, wagi SOC–IWA, zadania fizyczne) + O*NET"
  },
  {
   "soc": "29-1123",
@@ -263,7 +367,15 @@
   "outlook_en": "Much faster than average",
   "outlook_pl": "Znacznie szybciej niż średnio",
   "openings_per_year": 13400,
-  "projection_source": "BLS Employment Projections 2025-2035 (via O*NET OnLine)"
+  "projection_source": "BLS Employment Projections 2025-2035 (via O*NET OnLine)",
+  "pl_short": "Fizjoterapeuta",
+  "desc_en": "Assess, plan, organize, and participate in rehabilitative programs that improve mobility, relieve pain, increase strength, and improve or correct disabling conditions resulting from disease or injury.",
+  "desc_pl": "Planuje i prowadzi rehabilitację poprawiającą ruchomość i zmniejszającą ból.",
+  "iwa_coverage_pct": 37,
+  "physical_pct": 45,
+  "ai_reason_pl": "Wg danych Microsoftu czynności odpowiadające ok. 37% pracy w tym zawodzie pojawiają się w rozmowach z AI (Copilot); zadania fizyczne to ok. 45%. Badanie pacjentów i układanie planów terapii to praca bezpośrednia, bez śladu w rozmowach z AI; pokryte są głównie analiza danych medycznych i kierowanie do dodatkowych usług.",
+  "desc_source": "O*NET OnLine (opis zawodu)",
+  "ai_reason_source": "Microsoft Research working-with-ai v1.1 (IWA, wagi SOC–IWA, zadania fizyczne) + O*NET"
  },
  {
   "soc": "31-1131",
@@ -282,7 +394,15 @@
   "outlook_en": "Average",
   "outlook_pl": "Średnio",
   "openings_per_year": 196200,
-  "projection_source": "BLS Employment Projections 2025-2035 (via O*NET OnLine)"
+  "projection_source": "BLS Employment Projections 2025-2035 (via O*NET OnLine)",
+  "pl_short": "Asystent pielęgniarki",
+  "desc_en": "Provide or assist with basic care or support under the direction of onsite licensed nursing staff. Perform duties such as monitoring of health status, feeding, bathing, dressing, grooming, toileting, or ambulation of patients in a health or nursing facility. May include medication administration and other health-related tasks. Includes nursing care attendants, nursing aides, and nursing attendants.",
+  "desc_pl": "Pomaga pacjentom w podstawowej opiece pod kierunkiem pielęgniarek.",
+  "iwa_coverage_pct": 6,
+  "physical_pct": 74,
+  "ai_reason_pl": "Wg danych Microsoftu czynności odpowiadające ok. 6% pracy w tym zawodzie pojawiają się w rozmowach z AI (Copilot); zadania fizyczne to ok. 74%. Pomoc osobom z szczególnymi potrzebami (ok. 22%), dokumentacja i asystowanie przy zabiegach to czynności praktycznie nieobecne w rozmowach z AI, a ok. trzy czwarte pracy jest fizyczne.",
+  "desc_source": "O*NET OnLine (opis zawodu)",
+  "ai_reason_source": "Microsoft Research working-with-ai v1.1 (IWA, wagi SOC–IWA, zadania fizyczne) + O*NET"
  },
  {
   "soc": "43-9021",
@@ -301,7 +421,15 @@
   "outlook_en": "Decline",
   "outlook_pl": "Spadek",
   "openings_per_year": 7700,
-  "projection_source": "BLS Employment Projections 2025-2035 (via O*NET OnLine)"
+  "projection_source": "BLS Employment Projections 2025-2035 (via O*NET OnLine)",
+  "pl_short": "Wprowadzanie danych",
+  "desc_en": "Operate data entry device, such as keyboard or photo composing perforator. Duties may include verifying data and preparing materials for printing.",
+  "desc_pl": "Wprowadza dane do systemów i sprawdza ich poprawność.",
+  "iwa_coverage_pct": 84,
+  "physical_pct": 33,
+  "ai_reason_pl": "Wg danych Microsoftu czynności odpowiadające ok. 84% pracy w tym zawodzie pojawiają się w rozmowach z AI (Copilot); zadania fizyczne to ok. 33%. Kontrola jakości i przetwarzanie danych (łącznie ok. 44%) są dobrze obecne w rozmowach z AI, ale ok. jedna trzecia pracy (np. zaopatrzenie) to zadania fizyczne.",
+  "desc_source": "O*NET OnLine (opis zawodu)",
+  "ai_reason_source": "Microsoft Research working-with-ai v1.1 (IWA, wagi SOC–IWA, zadania fizyczne) + O*NET"
  },
  {
   "soc": "43-4051",
@@ -320,7 +448,15 @@
   "outlook_en": "Decline",
   "outlook_pl": "Spadek",
   "openings_per_year": 289500,
-  "projection_source": "BLS Employment Projections 2025-2035 (via O*NET OnLine)"
+  "projection_source": "BLS Employment Projections 2025-2035 (via O*NET OnLine)",
+  "pl_short": "Obsługa klienta",
+  "desc_en": "Interact with customers to provide basic or scripted information in response to routine inquiries about products and services. May handle and resolve general complaints. Excludes individuals whose duties are primarily installation, sales, repair, and technical support.",
+  "desc_pl": "Odpowiada klientom na rutynowe pytania o produkty i usługi oraz rozwiązuje ich problemy.",
+  "iwa_coverage_pct": 80,
+  "physical_pct": 31,
+  "ai_reason_pl": "Wg danych Microsoftu czynności odpowiadające ok. 80% pracy w tym zawodzie pojawiają się w rozmowach z AI (Copilot); zadania fizyczne to ok. 31%. Odpowiadanie na zapytania, tłumaczenie szczegółów produktów i informowanie klientów to czynności bardzo często obecne w rozmowach z AI; poza nimi zostają m.in. rejestry sprzedaży.",
+  "desc_source": "O*NET OnLine (opis zawodu)",
+  "ai_reason_source": "Microsoft Research working-with-ai v1.1 (IWA, wagi SOC–IWA, zadania fizyczne) + O*NET"
  },
  {
   "soc": "43-3031",
@@ -339,7 +475,15 @@
   "outlook_en": "Decline",
   "outlook_pl": "Spadek",
   "openings_per_year": 144100,
-  "projection_source": "BLS Employment Projections 2025-2035 (via O*NET OnLine)"
+  "projection_source": "BLS Employment Projections 2025-2035 (via O*NET OnLine)",
+  "pl_short": "Referent księgowy",
+  "desc_en": "Compute, classify, and record numerical data to keep financial records complete. Perform any combination of routine calculating, posting, and verifying duties to obtain primary financial data for use in maintaining accounting records. May also check the accuracy of figures, calculations, and postings pertaining to business transactions recorded by other workers.",
+  "desc_pl": "Księguje i sprawdza dane liczbowe, żeby dokumentacja finansowa była kompletna.",
+  "iwa_coverage_pct": 71,
+  "physical_pct": 30,
+  "ai_reason_pl": "Wg danych Microsoftu czynności odpowiadające ok. 71% pracy w tym zawodzie pojawiają się w rozmowach z AI (Copilot); zadania fizyczne to ok. 30%. Kontrola danych i obliczenia finansowe są obecne w rozmowach z AI, ale uzgadnianie i prowadzenie rejestrów finansowych (razem ok. 17%) prawie w nich nie występują.",
+  "desc_source": "O*NET OnLine (opis zawodu)",
+  "ai_reason_source": "Microsoft Research working-with-ai v1.1 (IWA, wagi SOC–IWA, zadania fizyczne) + O*NET"
  },
  {
   "soc": "43-4171",
@@ -358,7 +502,15 @@
   "outlook_en": "Decline",
   "outlook_pl": "Spadek",
   "openings_per_year": 105100,
-  "projection_source": "BLS Employment Projections 2025-2035 (via O*NET OnLine)"
+  "projection_source": "BLS Employment Projections 2025-2035 (via O*NET OnLine)",
+  "pl_short": "Recepcjonista",
+  "desc_en": "Answer inquiries and provide information to the general public, customers, visitors, and other interested parties regarding activities conducted at establishment and location of departments, offices, and employees within the organization.",
+  "desc_pl": "Odpowiada na pytania odwiedzających i klientów oraz udziela informacji o działalności firmy.",
+  "iwa_coverage_pct": 50,
+  "physical_pct": 50,
+  "ai_reason_pl": "Wg danych Microsoftu czynności odpowiadające ok. 50% pracy w tym zawodzie pojawiają się w rozmowach z AI (Copilot); zadania fizyczne to ok. 50%. Umawianie spotkań (ok. 16%) i obsługa poczty nie pojawiają się w rozmowach z AI; wspierane jest udzielanie informacji, a ok. połowa pracy jest fizyczna lub na miejscu.",
+  "desc_source": "O*NET OnLine (opis zawodu)",
+  "ai_reason_source": "Microsoft Research working-with-ai v1.1 (IWA, wagi SOC–IWA, zadania fizyczne) + O*NET"
  },
  {
   "soc": "43-6014",
@@ -377,7 +529,15 @@
   "outlook_en": "Decline",
   "outlook_pl": "Spadek",
   "openings_per_year": 163900,
-  "projection_source": "BLS Employment Projections 2025-2035 (via O*NET OnLine)"
+  "projection_source": "BLS Employment Projections 2025-2035 (via O*NET OnLine)",
+  "pl_short": "Sekretarka",
+  "desc_en": "Perform routine administrative functions such as drafting correspondence, scheduling appointments, organizing and maintaining paper and electronic files, or providing information to callers.",
+  "desc_pl": "Wykonuje rutynowe prace administracyjne: korespondencję, terminarze, porządkowanie dokumentów.",
+  "iwa_coverage_pct": 62,
+  "physical_pct": 37,
+  "ai_reason_pl": "Wg danych Microsoftu czynności odpowiadające ok. 62% pracy w tym zawodzie pojawiają się w rozmowach z AI (Copilot); zadania fizyczne to ok. 37%. Udzielanie informacji i obsługa urządzeń biurowych są pokryte, natomiast rozdzielanie materiałów i prowadzenie rejestrów (po ok. 6%) w rozmowach z AI prawie nie występują.",
+  "desc_source": "O*NET OnLine (opis zawodu)",
+  "ai_reason_source": "Microsoft Research working-with-ai v1.1 (IWA, wagi SOC–IWA, zadania fizyczne) + O*NET"
  },
  {
   "soc": "43-9081",
@@ -396,7 +556,15 @@
   "outlook_en": "Decline",
   "outlook_pl": "Spadek",
   "openings_per_year": 1100,
-  "projection_source": "BLS Employment Projections 2025-2035 (via O*NET OnLine)"
+  "projection_source": "BLS Employment Projections 2025-2035 (via O*NET OnLine)",
+  "pl_short": "Korektor tekstów",
+  "desc_en": "Read transcript or proof type setup to detect and mark for correction any grammatical, typographical, or compositional errors. Excludes workers whose primary duty is editing copy. Includes proofreaders of braille.",
+  "desc_pl": "Czyta teksty i próby składu, zaznaczając błędy gramatyczne, literowe i redakcyjne.",
+  "iwa_coverage_pct": 91,
+  "physical_pct": 21,
+  "ai_reason_pl": "Wg danych Microsoftu czynności odpowiadające ok. 91% pracy w tym zawodzie pojawiają się w rozmowach z AI (Copilot); zadania fizyczne to ok. 21%. Niemal cała praca to sprawdzanie dokumentów pod kątem poprawności (ok. 45%) i zbieranie informacji (ok. 17%), czyli zadania często powierzane AI.",
+  "desc_source": "O*NET OnLine (opis zawodu)",
+  "ai_reason_source": "Microsoft Research working-with-ai v1.1 (IWA, wagi SOC–IWA, zadania fizyczne) + O*NET"
  },
  {
   "soc": "41-2011",
@@ -415,7 +583,15 @@
   "outlook_en": "Decline",
   "outlook_pl": "Spadek",
   "openings_per_year": 521300,
-  "projection_source": "BLS Employment Projections 2025-2035 (via O*NET OnLine)"
+  "projection_source": "BLS Employment Projections 2025-2035 (via O*NET OnLine)",
+  "pl_short": "Kasjer",
+  "desc_en": "Receive and disburse money in establishments other than financial institutions. May use electronic scanners, cash registers, or related equipment. May process credit or debit card transactions and validate checks.",
+  "desc_pl": "Przyjmuje i wydaje pieniądze w punktach sprzedaży, obsługuje kasy i skanery.",
+  "iwa_coverage_pct": 64,
+  "physical_pct": 52,
+  "ai_reason_pl": "Wg danych Microsoftu czynności odpowiadające ok. 64% pracy w tym zawodzie pojawiają się w rozmowach z AI (Copilot); zadania fizyczne to ok. 52%. Transakcje, wycena i udzielanie informacji klientom są obecne w rozmowach z AI, lecz ok. połowa pracy to obsługa fizyczna przy kasie.",
+  "desc_source": "O*NET OnLine (opis zawodu)",
+  "ai_reason_source": "Microsoft Research working-with-ai v1.1 (IWA, wagi SOC–IWA, zadania fizyczne) + O*NET"
  },
  {
   "soc": "41-2031",
@@ -434,7 +610,15 @@
   "outlook_en": "Little or no change",
   "outlook_pl": "Bez zmian lub niewielka zmiana",
   "openings_per_year": 520600,
-  "projection_source": "BLS Employment Projections 2025-2035 (via O*NET OnLine)"
+  "projection_source": "BLS Employment Projections 2025-2035 (via O*NET OnLine)",
+  "pl_short": "Sprzedawca w sklepie",
+  "desc_en": "Sell merchandise, such as furniture, motor vehicles, appliances, or apparel to consumers.",
+  "desc_pl": "Sprzedaje klientom towary, np. meble, sprzęt AGD czy odzież.",
+  "iwa_coverage_pct": 72,
+  "physical_pct": 48,
+  "ai_reason_pl": "Wg danych Microsoftu czynności odpowiadające ok. 72% pracy w tym zawodzie pojawiają się w rozmowach z AI (Copilot); zadania fizyczne to ok. 48%. Doradzanie, pomoc klientom, wycena i aranżacja ekspozycji są pokryte, a ok. połowa pracy to zadania fizyczne w sklepie.",
+  "desc_source": "O*NET OnLine (opis zawodu)",
+  "ai_reason_source": "Microsoft Research working-with-ai v1.1 (IWA, wagi SOC–IWA, zadania fizyczne) + O*NET"
  },
  {
   "soc": "41-9041",
@@ -453,7 +637,15 @@
   "outlook_en": "Decline",
   "outlook_pl": "Spadek",
   "openings_per_year": 5800,
-  "projection_source": "BLS Employment Projections 2025-2035 (via O*NET OnLine)"
+  "projection_source": "BLS Employment Projections 2025-2035 (via O*NET OnLine)",
+  "pl_short": "Telemarketer",
+  "desc_en": "Solicit donations or orders for goods or services over the telephone.",
+  "desc_pl": "Zbiera zamówienia lub darowizny, dzwoniąc do klientów.",
+  "iwa_coverage_pct": 68,
+  "physical_pct": 5,
+  "ai_reason_pl": "Wg danych Microsoftu czynności odpowiadające ok. 68% pracy w tym zawodzie pojawiają się w rozmowach z AI (Copilot); zadania fizyczne to ok. 5%. Promowanie produktów, wyjaśnianie ich szczegółów i odpowiadanie na pytania są pokryte, ale największa czynność, prowadzenie rejestrów (ok. 29%), prawie nie występuje w rozmowach z AI.",
+  "desc_source": "O*NET OnLine (opis zawodu)",
+  "ai_reason_source": "Microsoft Research working-with-ai v1.1 (IWA, wagi SOC–IWA, zadania fizyczne) + O*NET"
  },
  {
   "soc": "41-4012",
@@ -472,7 +664,15 @@
   "outlook_en": "Decline",
   "outlook_pl": "Spadek",
   "openings_per_year": 99800,
-  "projection_source": "BLS Employment Projections 2025-2035 (via O*NET OnLine)"
+  "projection_source": "BLS Employment Projections 2025-2035 (via O*NET OnLine)",
+  "pl_short": "Handlowiec (hurt)",
+  "desc_en": "Sell goods for wholesalers or manufacturers to businesses or groups of individuals. Work requires substantial knowledge of items sold.",
+  "desc_pl": "Sprzedaje towary firmom i instytucjom w imieniu hurtowników lub producentów, wymaga znajomości produktów.",
+  "iwa_coverage_pct": 68,
+  "physical_pct": 23,
+  "ai_reason_pl": "Wg danych Microsoftu czynności odpowiadające ok. 68% pracy w tym zawodzie pojawiają się w rozmowach z AI (Copilot); zadania fizyczne to ok. 23%. Doradzanie, tłumaczenie szczegółów i promowanie są pokryte w rozmowach z AI, a negocjowanie umów już nie.",
+  "desc_source": "O*NET OnLine (opis zawodu)",
+  "ai_reason_source": "Microsoft Research working-with-ai v1.1 (IWA, wagi SOC–IWA, zadania fizyczne) + O*NET"
  },
  {
   "soc": "41-3091",
@@ -491,7 +691,15 @@
   "outlook_en": "Average",
   "outlook_pl": "Średnio",
   "openings_per_year": 115700,
-  "projection_source": "BLS Employment Projections 2025-2035 (via O*NET OnLine)"
+  "projection_source": "BLS Employment Projections 2025-2035 (via O*NET OnLine)",
+  "pl_short": "Handlowiec (usługi)",
+  "desc_en": "Sell services to individuals or businesses. May describe options or resolve client problems.",
+  "desc_pl": "Sprzedaje usługi osobom i firmom, opisuje opcje i rozwiązuje problemy klientów.",
+  "iwa_coverage_pct": 89,
+  "physical_pct": 5,
+  "ai_reason_pl": "Wg danych Microsoftu czynności odpowiadające ok. 89% pracy w tym zawodzie pojawiają się w rozmowach z AI (Copilot); zadania fizyczne to ok. 5%. Obserwowanie trendów, wycena, aktualizowanie wiedzy i promowanie, czyli niemal cały zawód (ok. 89%), to czynności obecne w rozmowach z AI i prawie bez pracy fizycznej.",
+  "desc_source": "O*NET OnLine (opis zawodu)",
+  "ai_reason_source": "Microsoft Research working-with-ai v1.1 (IWA, wagi SOC–IWA, zadania fizyczne) + O*NET"
  },
  {
   "soc": "41-3021",
@@ -510,7 +718,15 @@
   "outlook_en": "Average",
   "outlook_pl": "Średnio",
   "openings_per_year": 43100,
-  "projection_source": "BLS Employment Projections 2025-2035 (via O*NET OnLine)"
+  "projection_source": "BLS Employment Projections 2025-2035 (via O*NET OnLine)",
+  "pl_short": "Agent ubezpieczeniowy",
+  "desc_en": "Sell life, property, casualty, health, automotive, or other types of insurance. May refer clients to independent brokers, work as an independent broker, or be employed by an insurance company.",
+  "desc_pl": "Sprzedaje ubezpieczenia: życiowe, majątkowe, zdrowotne, komunikacyjne i inne.",
+  "iwa_coverage_pct": 59,
+  "physical_pct": 11,
+  "ai_reason_pl": "Wg danych Microsoftu czynności odpowiadające ok. 59% pracy w tym zawodzie pojawiają się w rozmowach z AI (Copilot); zadania fizyczne to ok. 11%. Wyjaśnianie informacji finansowych i transakcje są pokryte, ale sama sprzedaż (ok. 21%) prawie nie występuje w rozmowach z AI.",
+  "desc_source": "O*NET OnLine (opis zawodu)",
+  "ai_reason_source": "Microsoft Research working-with-ai v1.1 (IWA, wagi SOC–IWA, zadania fizyczne) + O*NET"
  },
  {
   "soc": "35-3031",
@@ -529,7 +745,15 @@
   "outlook_en": "Slower than average",
   "outlook_pl": "Wolniej niż średnio",
   "openings_per_year": 423100,
-  "projection_source": "BLS Employment Projections 2025-2035 (via O*NET OnLine)"
+  "projection_source": "BLS Employment Projections 2025-2035 (via O*NET OnLine)",
+  "pl_short": "Kelner",
+  "desc_en": "Take orders and serve food and beverages to patrons at tables in dining establishment.",
+  "desc_pl": "Przyjmuje zamówienia i podaje jedzenie i napoje gościom przy stolikach.",
+  "iwa_coverage_pct": 65,
+  "physical_pct": 68,
+  "ai_reason_pl": "Wg danych Microsoftu czynności odpowiadające ok. 65% pracy w tym zawodzie pojawiają się w rozmowach z AI (Copilot); zadania fizyczne to ok. 68%. Rozliczenia i informowanie gości są obecne w rozmowach z AI, ale sama obsługa gastronomiczna (ok. 18%) i praca fizyczna (ok. 68%) już nie.",
+  "desc_source": "O*NET OnLine (opis zawodu)",
+  "ai_reason_source": "Microsoft Research working-with-ai v1.1 (IWA, wagi SOC–IWA, zadania fizyczne) + O*NET"
  },
  {
   "soc": "35-9031",
@@ -548,7 +772,15 @@
   "outlook_en": "Average",
   "outlook_pl": "Średnio",
   "openings_per_year": 107100,
-  "projection_source": "BLS Employment Projections 2025-2035 (via O*NET OnLine)"
+  "projection_source": "BLS Employment Projections 2025-2035 (via O*NET OnLine)",
+  "pl_short": "Hostessa w restauracji",
+  "desc_en": "Welcome patrons, seat them at tables or in lounge, and help ensure quality of facilities and service.",
+  "desc_pl": "Wita gości, sadza ich przy stolikach i dba o jakość obsługi.",
+  "iwa_coverage_pct": 68,
+  "physical_pct": 50,
+  "ai_reason_pl": "Wg danych Microsoftu czynności odpowiadające ok. 68% pracy w tym zawodzie pojawiają się w rozmowach z AI (Copilot); zadania fizyczne to ok. 50%. Udzielanie informacji gościom i pomoc ogólna są pokryte, a kontrola lokalu i praca na miejscu nie.",
+  "desc_source": "O*NET OnLine (opis zawodu)",
+  "ai_reason_source": "Microsoft Research working-with-ai v1.1 (IWA, wagi SOC–IWA, zadania fizyczne) + O*NET"
  },
  {
   "soc": "35-2014",
@@ -567,7 +799,15 @@
   "outlook_en": "Much faster than average",
   "outlook_pl": "Znacznie szybciej niż średnio",
   "openings_per_year": 218600,
-  "projection_source": "BLS Employment Projections 2025-2035 (via O*NET OnLine)"
+  "projection_source": "BLS Employment Projections 2025-2035 (via O*NET OnLine)",
+  "pl_short": "Kucharz",
+  "desc_en": "Prepare, season, and cook dishes such as soups, meats, vegetables, or desserts in restaurants. May order supplies, keep records and accounts, price items on menu, or plan menu.",
+  "desc_pl": "Przygotowuje, przyprawia i gotuje potrawy w restauracji.",
+  "iwa_coverage_pct": 58,
+  "physical_pct": 91,
+  "ai_reason_pl": "Wg danych Microsoftu czynności odpowiadające ok. 58% pracy w tym zawodzie pojawiają się w rozmowach z AI (Copilot); zadania fizyczne to ok. 91%. Przygotowywanie jedzenia (ok. 38%) jest pokryte (np. przepisy), ale ok. 91% pracy to czynności fizyczne.",
+  "desc_source": "O*NET OnLine (opis zawodu)",
+  "ai_reason_source": "Microsoft Research working-with-ai v1.1 (IWA, wagi SOC–IWA, zadania fizyczne) + O*NET"
  },
  {
   "soc": "35-9021",
@@ -586,7 +826,15 @@
   "outlook_en": "Decline",
   "outlook_pl": "Spadek",
   "openings_per_year": 68900,
-  "projection_source": "BLS Employment Projections 2025-2035 (via O*NET OnLine)"
+  "projection_source": "BLS Employment Projections 2025-2035 (via O*NET OnLine)",
+  "pl_short": "Pomywacz",
+  "desc_en": "Clean dishes, kitchen, food preparation equipment, or utensils.",
+  "desc_pl": "Myje naczynia, kuchnię i sprzęt do przygotowywania żywności.",
+  "iwa_coverage_pct": 6,
+  "physical_pct": 100,
+  "ai_reason_pl": "Wg danych Microsoftu czynności odpowiadające ok. 6% pracy w tym zawodzie pojawiają się w rozmowach z AI (Copilot); zadania fizyczne to ok. 100%. Czyszczenie, uzupełnianie zapasów i wynoszenie odpadów to w całości praca fizyczna, praktycznie nieobecna w rozmowach z AI.",
+  "desc_source": "O*NET OnLine (opis zawodu)",
+  "ai_reason_source": "Microsoft Research working-with-ai v1.1 (IWA, wagi SOC–IWA, zadania fizyczne) + O*NET"
  },
  {
   "soc": "37-2011",
@@ -605,7 +853,15 @@
   "outlook_en": "Slower than average",
   "outlook_pl": "Wolniej niż średnio",
   "openings_per_year": 321800,
-  "projection_source": "BLS Employment Projections 2025-2035 (via O*NET OnLine)"
+  "projection_source": "BLS Employment Projections 2025-2035 (via O*NET OnLine)",
+  "pl_short": "Sprzątacz",
+  "desc_en": "Keep buildings in clean and orderly condition. Perform heavy cleaning duties, such as cleaning floors, shampooing rugs, washing walls and glass, and removing rubbish. Duties may include tending furnace and boiler, performing routine maintenance activities, notifying management of need for repairs, and cleaning snow or debris from sidewalk.",
+  "desc_pl": "Utrzymuje budynki w czystości, wykonuje gruntowne sprzątanie podłóg, szyb i ścian.",
+  "iwa_coverage_pct": 28,
+  "physical_pct": 87,
+  "ai_reason_pl": "Wg danych Microsoftu czynności odpowiadające ok. 28% pracy w tym zawodzie pojawiają się w rozmowach z AI (Copilot); zadania fizyczne to ok. 87%. Czyszczenie (ok. 38%) i wynoszenie odpadów to praca fizyczna poza zasięgiem rozmów z AI; pokryte jest przygotowywanie roztworów i komunikacja.",
+  "desc_source": "O*NET OnLine (opis zawodu)",
+  "ai_reason_source": "Microsoft Research working-with-ai v1.1 (IWA, wagi SOC–IWA, zadania fizyczne) + O*NET"
  },
  {
   "soc": "11-1011",
@@ -624,7 +880,15 @@
   "outlook_en": "Average",
   "outlook_pl": "Średnio",
   "openings_per_year": 19100,
-  "projection_source": "BLS Employment Projections 2025-2035 (via O*NET OnLine)"
+  "projection_source": "BLS Employment Projections 2025-2035 (via O*NET OnLine)",
+  "pl_short": "Prezes",
+  "desc_en": "Determine and formulate policies and provide overall direction of companies or private and public sector organizations within guidelines set up by a board of directors or similar governing body. Plan, direct, or coordinate operational activities at the highest level of management with the help of subordinate executives and staff managers.",
+  "desc_pl": "Ustala politykę i kieruje całością firmy lub organizacji w ramach wytycznych zarządu.",
+  "iwa_coverage_pct": 32,
+  "physical_pct": 0,
+  "ai_reason_pl": "Wg danych Microsoftu czynności odpowiadające ok. 32% pracy w tym zawodzie pojawiają się w rozmowach z AI (Copilot); zadania fizyczne to ok. 0%. Kierowanie organizacją, zarządzanie budżetem i kształtowanie polityki, czyli rdzeń pracy, prawie nie występują w rozmowach z AI.",
+  "desc_source": "O*NET OnLine (opis zawodu)",
+  "ai_reason_source": "Microsoft Research working-with-ai v1.1 (IWA, wagi SOC–IWA, zadania fizyczne) + O*NET"
  },
  {
   "soc": "11-1021",
@@ -643,7 +907,15 @@
   "outlook_en": "Faster than average",
   "outlook_pl": "Szybciej niż średnio",
   "openings_per_year": 285000,
-  "projection_source": "BLS Employment Projections 2025-2035 (via O*NET OnLine)"
+  "projection_source": "BLS Employment Projections 2025-2035 (via O*NET OnLine)",
+  "pl_short": "Dyrektor operacyjny",
+  "desc_en": "Plan, direct, or coordinate the operations of public or private sector organizations, overseeing multiple departments or locations. Duties and responsibilities include formulating policies, managing daily operations, and planning the use of materials and human resources, but are too diverse and general in nature to be classified in any one functional area of management or administration, such as personnel, purchasing, or administrative services. Usually manage through subordinate supervisors. Excludes First-Line Supervisors.",
+  "desc_pl": "Planuje i koordynuje działalność organizacji obejmującej wiele działów lub lokalizacji.",
+  "iwa_coverage_pct": 26,
+  "physical_pct": 4,
+  "ai_reason_pl": "Wg danych Microsoftu czynności odpowiadające ok. 26% pracy w tym zawodzie pojawiają się w rozmowach z AI (Copilot); zadania fizyczne to ok. 4%. Kierowanie operacjami (ok. 23%), polityka organizacyjna i analiza danych operacyjnych prawie nie występują w rozmowach z AI.",
+  "desc_source": "O*NET OnLine (opis zawodu)",
+  "ai_reason_source": "Microsoft Research working-with-ai v1.1 (IWA, wagi SOC–IWA, zadania fizyczne) + O*NET"
  },
  {
   "soc": "11-3031",
@@ -662,7 +934,15 @@
   "outlook_en": "Much faster than average",
   "outlook_pl": "Znacznie szybciej niż średnio",
   "openings_per_year": 65600,
-  "projection_source": "BLS Employment Projections 2025-2035 (via O*NET OnLine)"
+  "projection_source": "BLS Employment Projections 2025-2035 (via O*NET OnLine)",
+  "pl_short": "Dyrektor finansowy",
+  "desc_en": "Plan, direct, or coordinate accounting, investing, banking, insurance, securities, and other financial activities of a branch, office, or department of an establishment.",
+  "desc_pl": "Planuje i koordynuje działalność finansową: księgowość, inwestycje, bankowość, ubezpieczenia.",
+  "iwa_coverage_pct": 35,
+  "physical_pct": 1,
+  "ai_reason_pl": "Wg danych Microsoftu czynności odpowiadające ok. 35% pracy w tym zawodzie pojawiają się w rozmowach z AI (Copilot); zadania fizyczne to ok. 1%. Zarządzanie budżetem (ok. 16%) i monitorowanie finansów prawie nie występują w rozmowach z AI; widoczne jest głównie doradzanie.",
+  "desc_source": "O*NET OnLine (opis zawodu)",
+  "ai_reason_source": "Microsoft Research working-with-ai v1.1 (IWA, wagi SOC–IWA, zadania fizyczne) + O*NET"
  },
  {
   "soc": "11-2021",
@@ -681,7 +961,15 @@
   "outlook_en": "Much faster than average",
   "outlook_pl": "Znacznie szybciej niż średnio",
   "openings_per_year": 34000,
-  "projection_source": "BLS Employment Projections 2025-2035 (via O*NET OnLine)"
+  "projection_source": "BLS Employment Projections 2025-2035 (via O*NET OnLine)",
+  "pl_short": "Kierownik marketingu",
+  "desc_en": "Plan, direct, or coordinate marketing policies and programs, such as determining the demand for products and services offered by a firm and its competitors, and identify potential customers. Develop pricing strategies with the goal of maximizing the firm's profits or share of the market while ensuring the firm's customers are satisfied. Oversee product development or monitor trends that indicate the need for new products and services.",
+  "desc_pl": "Planuje i koordynuje politykę i programy marketingowe, badając popyt na produkty i usługi.",
+  "iwa_coverage_pct": 43,
+  "physical_pct": 8,
+  "ai_reason_pl": "Wg danych Microsoftu czynności odpowiadające ok. 43% pracy w tym zawodzie pojawiają się w rozmowach z AI (Copilot); zadania fizyczne to ok. 8%. Plany marketingowe (ok. 18%) i kierowanie operacjami nie występują w rozmowach z AI; pokryta jest komunikacja o planach.",
+  "desc_source": "O*NET OnLine (opis zawodu)",
+  "ai_reason_source": "Microsoft Research working-with-ai v1.1 (IWA, wagi SOC–IWA, zadania fizyczne) + O*NET"
  },
  {
   "soc": "11-3021",
@@ -700,7 +988,15 @@
   "outlook_en": "Much faster than average",
   "outlook_pl": "Znacznie szybciej niż średnio",
   "openings_per_year": 53500,
-  "projection_source": "BLS Employment Projections 2025-2035 (via O*NET OnLine)"
+  "projection_source": "BLS Employment Projections 2025-2035 (via O*NET OnLine)",
+  "pl_short": "Kierownik IT",
+  "desc_en": "Plan, direct, or coordinate activities in such fields as electronic data processing, information systems, systems analysis, and computer programming.",
+  "desc_pl": "Planuje i koordynuje prace w IT: przetwarzanie danych, systemy informacyjne, programowanie.",
+  "iwa_coverage_pct": 34,
+  "physical_pct": 0,
+  "ai_reason_pl": "Wg danych Microsoftu czynności odpowiadające ok. 34% pracy w tym zawodzie pojawiają się w rozmowach z AI (Copilot); zadania fizyczne to ok. 0%. Kierowanie organizacją, cele programowe i współpraca z klientami nie występują w rozmowach z AI; pokryte jest projektowanie systemów (ok. 7%).",
+  "desc_source": "O*NET OnLine (opis zawodu)",
+  "ai_reason_source": "Microsoft Research working-with-ai v1.1 (IWA, wagi SOC–IWA, zadania fizyczne) + O*NET"
  },
  {
   "soc": "11-9021",
@@ -719,7 +1015,15 @@
   "outlook_en": "Much faster than average",
   "outlook_pl": "Znacznie szybciej niż średnio",
   "openings_per_year": 49700,
-  "projection_source": "BLS Employment Projections 2025-2035 (via O*NET OnLine)"
+  "projection_source": "BLS Employment Projections 2025-2035 (via O*NET OnLine)",
+  "pl_short": "Kierownik budowy",
+  "desc_en": "Plan, direct, or coordinate, usually through subordinate supervisory personnel, activities concerned with the construction and maintenance of structures, facilities, and systems. Participate in the conceptual development of a construction project and oversee its organization, scheduling, budgeting, and implementation. Includes managers in specialized construction fields, such as carpentry or plumbing.",
+  "desc_pl": "Planuje i koordynuje prace budowlane i remontowe, zwykle przez kierowników podległych.",
+  "iwa_coverage_pct": 33,
+  "physical_pct": 0,
+  "ai_reason_pl": "Wg danych Microsoftu czynności odpowiadające ok. 33% pracy w tym zawodzie pojawiają się w rozmowach z AI (Copilot); zadania fizyczne to ok. 0%. Kierowanie pracami budowlanymi (ok. 16%), negocjowanie umów i kontrola zgodności z przepisami nie występują w rozmowach z AI.",
+  "desc_source": "O*NET OnLine (opis zawodu)",
+  "ai_reason_source": "Microsoft Research working-with-ai v1.1 (IWA, wagi SOC–IWA, zadania fizyczne) + O*NET"
  },
  {
   "soc": "11-9111",
@@ -738,7 +1042,15 @@
   "outlook_en": "Much faster than average",
   "outlook_pl": "Znacznie szybciej niż średnio",
   "openings_per_year": 62300,
-  "projection_source": "BLS Employment Projections 2025-2035 (via O*NET OnLine)"
+  "projection_source": "BLS Employment Projections 2025-2035 (via O*NET OnLine)",
+  "pl_short": "Kierownik plac. med.",
+  "desc_en": "Plan, direct, or coordinate medical and health services in hospitals, clinics, managed care organizations, public health agencies, or similar organizations.",
+  "desc_pl": "Planuje i koordynuje usługi medyczne w szpitalach, klinikach i instytucjach zdrowia publicznego.",
+  "iwa_coverage_pct": 31,
+  "physical_pct": 0,
+  "ai_reason_pl": "Wg danych Microsoftu czynności odpowiadające ok. 31% pracy w tym zawodzie pojawiają się w rozmowach z AI (Copilot); zadania fizyczne to ok. 0%. Szkolenie pracowników, ocena ich pracy i nadzór nie występują w rozmowach z AI; pokryte jest wdrażanie procedur.",
+  "desc_source": "O*NET OnLine (opis zawodu)",
+  "ai_reason_source": "Microsoft Research working-with-ai v1.1 (IWA, wagi SOC–IWA, zadania fizyczne) + O*NET"
  },
  {
   "soc": "13-2011",
@@ -757,7 +1069,15 @@
   "outlook_en": "Faster than average",
   "outlook_pl": "Szybciej niż średnio",
   "openings_per_year": 115300,
-  "projection_source": "BLS Employment Projections 2025-2035 (via O*NET OnLine)"
+  "projection_source": "BLS Employment Projections 2025-2035 (via O*NET OnLine)",
+  "pl_short": "Księgowy",
+  "desc_en": "Examine, analyze, and interpret accounting records to prepare financial statements, give advice, or audit and evaluate statements prepared by others. Install or advise on systems of recording costs or other financial and budgetary data.",
+  "desc_pl": "Bada i interpretuje dokumenty księgowe, przygotowuje sprawozdania finansowe lub audytuje cudze.",
+  "iwa_coverage_pct": 52,
+  "physical_pct": 8,
+  "ai_reason_pl": "Wg danych Microsoftu czynności odpowiadające ok. 52% pracy w tym zawodzie pojawiają się w rozmowach z AI (Copilot); zadania fizyczne to ok. 8%. Badanie działalności finansowej (ok. 23%) i przygotowywanie raportów (ok. 13%) prawie nie występują w rozmowach z AI, a analiza i kontrola danych tak.",
+  "desc_source": "O*NET OnLine (opis zawodu)",
+  "ai_reason_source": "Microsoft Research working-with-ai v1.1 (IWA, wagi SOC–IWA, zadania fizyczne) + O*NET"
  },
  {
   "soc": "13-2051",
@@ -776,7 +1096,15 @@
   "outlook_en": "Much faster than average",
   "outlook_pl": "Znacznie szybciej niż średnio",
   "openings_per_year": 24700,
-  "projection_source": "BLS Employment Projections 2025-2035 (via O*NET OnLine)"
+  "projection_source": "BLS Employment Projections 2025-2035 (via O*NET OnLine)",
+  "pl_short": "Analityk finansowy",
+  "desc_en": "Conduct quantitative analyses of information involving investment programs or financial data of public or private institutions, including valuation of businesses.",
+  "desc_pl": "Prowadzi analizy ilościowe pomagające w decyzjach inwestycyjnych i finansowych.",
+  "iwa_coverage_pct": 71,
+  "physical_pct": 0,
+  "ai_reason_pl": "Wg danych Microsoftu czynności odpowiadające ok. 71% pracy w tym zawodzie pojawiają się w rozmowach z AI (Copilot); zadania fizyczne to ok. 0%. Analiza danych finansowych, analiza rynku i wycena to główne czynności, często obecne w rozmowach z AI, bez pracy fizycznej.",
+  "desc_source": "O*NET OnLine (opis zawodu)",
+  "ai_reason_source": "Microsoft Research working-with-ai v1.1 (IWA, wagi SOC–IWA, zadania fizyczne) + O*NET"
  },
  {
   "soc": "13-2052",
@@ -795,7 +1123,15 @@
   "outlook_en": "Slower than average",
   "outlook_pl": "Wolniej niż średnio",
   "openings_per_year": 17100,
-  "projection_source": "BLS Employment Projections 2025-2035 (via O*NET OnLine)"
+  "projection_source": "BLS Employment Projections 2025-2035 (via O*NET OnLine)",
+  "pl_short": "Doradca finansowy",
+  "desc_en": "Advise clients on financial plans using knowledge of tax and investment strategies, securities, insurance, pension plans, and real estate. Duties include assessing clients' assets, liabilities, cash flow, insurance coverage, tax status, and financial objectives. May also buy and sell financial assets for clients.",
+  "desc_pl": "Doradza klientom w planach finansowych, podatkach, inwestycjach, emeryturach i nieruchomościach.",
+  "iwa_coverage_pct": 70,
+  "physical_pct": 0,
+  "ai_reason_pl": "Wg danych Microsoftu czynności odpowiadające ok. 70% pracy w tym zawodzie pojawiają się w rozmowach z AI (Copilot); zadania fizyczne to ok. 0%. Wyjaśnianie informacji finansowych i doradzanie (razem ok. 35%) są pokryte; ocena majątku klienta mniej.",
+  "desc_source": "O*NET OnLine (opis zawodu)",
+  "ai_reason_source": "Microsoft Research working-with-ai v1.1 (IWA, wagi SOC–IWA, zadania fizyczne) + O*NET"
  },
  {
   "soc": "13-2053",
@@ -814,7 +1150,15 @@
   "outlook_en": "Decline",
   "outlook_pl": "Spadek",
   "openings_per_year": 6800,
-  "projection_source": "BLS Employment Projections 2025-2035 (via O*NET OnLine)"
+  "projection_source": "BLS Employment Projections 2025-2035 (via O*NET OnLine)",
+  "pl_short": "Underwriter",
+  "desc_en": "Review individual applications for insurance to evaluate degree of risk involved and determine acceptance of applications.",
+  "desc_pl": "Ocenia wnioski o ubezpieczenie, określa ryzyko i decyduje o przyjęciu.",
+  "iwa_coverage_pct": 39,
+  "physical_pct": 0,
+  "ai_reason_pl": "Wg danych Microsoftu czynności odpowiadające ok. 39% pracy w tym zawodzie pojawiają się w rozmowach z AI (Copilot); zadania fizyczne to ok. 0%. Autoryzowanie transakcji (ok. 34%) i ocena aktywów (ok. 16%) prawie nie występują w rozmowach z AI.",
+  "desc_source": "O*NET OnLine (opis zawodu)",
+  "ai_reason_source": "Microsoft Research working-with-ai v1.1 (IWA, wagi SOC–IWA, zadania fizyczne) + O*NET"
  },
  {
   "soc": "13-1161",
@@ -833,7 +1177,15 @@
   "outlook_en": "Much faster than average",
   "outlook_pl": "Znacznie szybciej niż średnio",
   "openings_per_year": 82000,
-  "projection_source": "BLS Employment Projections 2025-2035 (via O*NET OnLine)"
+  "projection_source": "BLS Employment Projections 2025-2035 (via O*NET OnLine)",
+  "pl_short": "Analityk rynku",
+  "desc_en": "Research conditions in local, regional, national, or online markets. Gather information to determine potential sales of a product or service, or plan a marketing or advertising campaign. May gather information on competitors, prices, sales, and methods of marketing and distribution. May employ search marketing tactics, analyze web metrics, and develop recommendations to increase search engine ranking and visibility to target markets.",
+  "desc_pl": "Bada rynki, szacuje potencjał sprzedaży produktu lub usługi i pomaga planować marketing.",
+  "iwa_coverage_pct": 74,
+  "physical_pct": 0,
+  "ai_reason_pl": "Wg danych Microsoftu czynności odpowiadające ok. 74% pracy w tym zawodzie pojawiają się w rozmowach z AI (Copilot); zadania fizyczne to ok. 0%. Analiza rynku (ok. 24%), projektowanie rozwiązań i wdrażanie procedur są pokryte, a komunikacja o strategii nie.",
+  "desc_source": "O*NET OnLine (opis zawodu)",
+  "ai_reason_source": "Microsoft Research working-with-ai v1.1 (IWA, wagi SOC–IWA, zadania fizyczne) + O*NET"
  },
  {
   "soc": "19-3011",
@@ -852,7 +1204,15 @@
   "outlook_en": "Faster than average",
   "outlook_pl": "Szybciej niż średnio",
   "openings_per_year": 1100,
-  "projection_source": "BLS Employment Projections 2025-2035 (via O*NET OnLine)"
+  "projection_source": "BLS Employment Projections 2025-2035 (via O*NET OnLine)",
+  "pl_short": "Ekonomista",
+  "desc_en": "Conduct research, prepare reports, or formulate plans to address economic problems related to the production and distribution of goods and services or monetary and fiscal policy. May collect and process economic and statistical data using sampling techniques and econometric methods.",
+  "desc_pl": "Prowadzi badania i przygotowuje raporty o problemach ekonomicznych, produkcji i dystrybucji.",
+  "iwa_coverage_pct": 67,
+  "physical_pct": 0,
+  "ai_reason_pl": "Wg danych Microsoftu czynności odpowiadające ok. 67% pracy w tym zawodzie pojawiają się w rozmowach z AI (Copilot); zadania fizyczne to ok. 0%. Analiza rynku, prezentowanie badań i ocena regulacji są pokryte, a badanie wpływu przemysłu na środowisko nie.",
+  "desc_source": "O*NET OnLine (opis zawodu)",
+  "ai_reason_source": "Microsoft Research working-with-ai v1.1 (IWA, wagi SOC–IWA, zadania fizyczne) + O*NET"
  },
  {
   "soc": "23-1011",
@@ -871,7 +1231,15 @@
   "outlook_en": "Faster than average",
   "outlook_pl": "Szybciej niż średnio",
   "openings_per_year": 28700,
-  "projection_source": "BLS Employment Projections 2025-2035 (via O*NET OnLine)"
+  "projection_source": "BLS Employment Projections 2025-2035 (via O*NET OnLine)",
+  "pl_short": "Prawnik",
+  "desc_en": "Represent clients in criminal and civil litigation and other legal proceedings, draw up legal documents, or manage or advise clients on legal transactions. May specialize in a single area or may practice broadly in many areas of law.",
+  "desc_pl": "Reprezentuje klientów w sprawach sądowych, sporządza dokumenty prawne i doradza w transakcjach.",
+  "iwa_coverage_pct": 45,
+  "physical_pct": 4,
+  "ai_reason_pl": "Wg danych Microsoftu czynności odpowiadające ok. 45% pracy w tym zawodzie pojawiają się w rozmowach z AI (Copilot); zadania fizyczne to ok. 4%. Wystąpienia w postępowaniach (ok. 20%) nie występują w rozmowach z AI, natomiast wyszukiwanie przepisów i precedensów (ok. 19%) oraz doradztwo prawne tak.",
+  "desc_source": "O*NET OnLine (opis zawodu)",
+  "ai_reason_source": "Microsoft Research working-with-ai v1.1 (IWA, wagi SOC–IWA, zadania fizyczne) + O*NET"
  },
  {
   "soc": "23-2011",
@@ -890,7 +1258,15 @@
   "outlook_en": "Little or no change",
   "outlook_pl": "Bez zmian lub niewielka zmiana",
   "openings_per_year": 40800,
-  "projection_source": "BLS Employment Projections 2025-2035 (via O*NET OnLine)"
+  "projection_source": "BLS Employment Projections 2025-2035 (via O*NET OnLine)",
+  "pl_short": "Asystent prawny",
+  "desc_en": "Assist lawyers by investigating facts, preparing legal documents, or researching legal precedent. Conduct research to support a legal proceeding, to formulate a defense, or to initiate legal action.",
+  "desc_pl": "Pomaga prawnikom: bada fakty, przygotowuje dokumenty prawne i szuka precedensów.",
+  "iwa_coverage_pct": 30,
+  "physical_pct": 31,
+  "ai_reason_pl": "Wg danych Microsoftu czynności odpowiadające ok. 30% pracy w tym zawodzie pojawiają się w rozmowach z AI (Copilot); zadania fizyczne to ok. 31%. Przygotowywanie dokumentów prawnych (ok. 44%) prawie nie występuje w rozmowach z AI; pokryte jest przeszukiwanie materiałów prawnych (ok. 30%).",
+  "desc_source": "O*NET OnLine (opis zawodu)",
+  "ai_reason_source": "Microsoft Research working-with-ai v1.1 (IWA, wagi SOC–IWA, zadania fizyczne) + O*NET"
  },
  {
   "soc": "27-3091",
@@ -909,7 +1285,15 @@
   "outlook_en": "Slower than average",
   "outlook_pl": "Wolniej niż średnio",
   "openings_per_year": 6000,
-  "projection_source": "BLS Employment Projections 2025-2035 (via O*NET OnLine)"
+  "projection_source": "BLS Employment Projections 2025-2035 (via O*NET OnLine)",
+  "pl_short": "Tłumacz",
+  "desc_en": "Interpret oral or sign language, or translate written text from one language into another.",
+  "desc_pl": "Tłumaczy mowę ustną, język migowy lub tekst pisany z jednego języka na inny.",
+  "iwa_coverage_pct": 96,
+  "physical_pct": 0,
+  "ai_reason_pl": "Wg danych Microsoftu czynności odpowiadające ok. 96% pracy w tym zawodzie pojawiają się w rozmowach z AI (Copilot); zadania fizyczne to ok. 0%. Przekazywanie treści językowych i kulturowych (ok. 43%), dokumentowanie i kontrola poprawności to czynności bardzo mocno obecne w rozmowach z AI, bez pracy fizycznej.",
+  "desc_source": "O*NET OnLine (opis zawodu)",
+  "ai_reason_source": "Microsoft Research working-with-ai v1.1 (IWA, wagi SOC–IWA, zadania fizyczne) + O*NET"
  },
  {
   "soc": "27-3043",
@@ -928,7 +1312,15 @@
   "outlook_en": "Little or no change",
   "outlook_pl": "Bez zmian lub niewielka zmiana",
   "openings_per_year": 11900,
-  "projection_source": "BLS Employment Projections 2025-2035 (via O*NET OnLine)"
+  "projection_source": "BLS Employment Projections 2025-2035 (via O*NET OnLine)",
+  "pl_short": "Pisarz",
+  "desc_en": "Originate and prepare written material, such as scripts, stories, advertisements, and other material.",
+  "desc_pl": "Tworzy teksty, takie jak scenariusze, opowiadania i reklamy.",
+  "iwa_coverage_pct": 85,
+  "physical_pct": 0,
+  "ai_reason_pl": "Wg danych Microsoftu czynności odpowiadające ok. 85% pracy w tym zawodzie pojawiają się w rozmowach z AI (Copilot); zadania fizyczne to ok. 0%. Pisanie tekstów (ok. 41%) i redagowanie są jednymi z najczęstszych zadań, z którymi ludzie przychodzą do AI.",
+  "desc_source": "O*NET OnLine (opis zawodu)",
+  "ai_reason_source": "Microsoft Research working-with-ai v1.1 (IWA, wagi SOC–IWA, zadania fizyczne) + O*NET"
  },
  {
   "soc": "27-3042",
@@ -947,7 +1339,15 @@
   "outlook_en": "Slower than average",
   "outlook_pl": "Wolniej niż średnio",
   "openings_per_year": 3200,
-  "projection_source": "BLS Employment Projections 2025-2035 (via O*NET OnLine)"
+  "projection_source": "BLS Employment Projections 2025-2035 (via O*NET OnLine)",
+  "pl_short": "Redaktor techniczny",
+  "desc_en": "Write technical materials, such as equipment manuals, appendices, or operating and maintenance instructions. May assist in layout work.",
+  "desc_pl": "Pisze materiały techniczne: instrukcje obsługi i konserwacji, dodatki, opisy.",
+  "iwa_coverage_pct": 86,
+  "physical_pct": 6,
+  "ai_reason_pl": "Wg danych Microsoftu czynności odpowiadające ok. 86% pracy w tym zawodzie pojawiają się w rozmowach z AI (Copilot); zadania fizyczne to ok. 6%. Redagowanie (ok. 25%), dokumentacja, projekty wizualne i czytanie materiałów są pokryte w rozmowach z AI.",
+  "desc_source": "O*NET OnLine (opis zawodu)",
+  "ai_reason_source": "Microsoft Research working-with-ai v1.1 (IWA, wagi SOC–IWA, zadania fizyczne) + O*NET"
  },
  {
   "soc": "27-3041",
@@ -966,7 +1366,15 @@
   "outlook_en": "Decline",
   "outlook_pl": "Spadek",
   "openings_per_year": 7900,
-  "projection_source": "BLS Employment Projections 2025-2035 (via O*NET OnLine)"
+  "projection_source": "BLS Employment Projections 2025-2035 (via O*NET OnLine)",
+  "pl_short": "Redaktor",
+  "desc_en": "Plan, coordinate, revise, or edit written material. May review proposals and drafts for possible publication.",
+  "desc_pl": "Planuje, koordynuje, poprawia i redaguje materiały pisane, np. wydawnicze.",
+  "iwa_coverage_pct": 79,
+  "physical_pct": 0,
+  "ai_reason_pl": "Wg danych Microsoftu czynności odpowiadające ok. 79% pracy w tym zawodzie pojawiają się w rozmowach z AI (Copilot); zadania fizyczne to ok. 0%. Redagowanie tekstów (ok. 34%) jest silnie obecne w rozmowach z AI; kierowanie organizacją (ok. 12%) nie.",
+  "desc_source": "O*NET OnLine (opis zawodu)",
+  "ai_reason_source": "Microsoft Research working-with-ai v1.1 (IWA, wagi SOC–IWA, zadania fizyczne) + O*NET"
  },
  {
   "soc": "27-3023",
@@ -985,7 +1393,15 @@
   "outlook_en": "Decline",
   "outlook_pl": "Spadek",
   "openings_per_year": 3400,
-  "projection_source": "BLS Employment Projections 2025-2035 (via O*NET OnLine)"
+  "projection_source": "BLS Employment Projections 2025-2035 (via O*NET OnLine)",
+  "pl_short": "Dziennikarz",
+  "desc_en": "Narrate or write news stories, reviews, or commentary for print, broadcast, or other communications media such as newspapers, magazines, radio, or television. May collect and analyze information through interview, investigation, or observation.",
+  "desc_pl": "Pisze lub czyta wiadomości, recenzje i komentarze dla gazet, radia i telewizji.",
+  "iwa_coverage_pct": 82,
+  "physical_pct": 10,
+  "ai_reason_pl": "Wg danych Microsoftu czynności odpowiadające ok. 82% pracy w tym zawodzie pojawiają się w rozmowach z AI (Copilot); zadania fizyczne to ok. 10%. Tworzenie treści, zbieranie informacji i kontakt z publicznością są pokryte w rozmowach z AI, a kierowanie redakcją nie.",
+  "desc_source": "O*NET OnLine (opis zawodu)",
+  "ai_reason_source": "Microsoft Research working-with-ai v1.1 (IWA, wagi SOC–IWA, zadania fizyczne) + O*NET"
  },
  {
   "soc": "27-3031",
@@ -1004,7 +1420,15 @@
   "outlook_en": "Slower than average",
   "outlook_pl": "Wolniej niż średnio",
   "openings_per_year": 23000,
-  "projection_source": "BLS Employment Projections 2025-2035 (via O*NET OnLine)"
+  "projection_source": "BLS Employment Projections 2025-2035 (via O*NET OnLine)",
+  "pl_short": "Specjalista PR",
+  "desc_en": "Promote or create an intended public image for individuals, groups, or organizations. May write or select material for release to various communications media. May specialize in using social media.",
+  "desc_pl": "Buduje wizerunek osób i organizacji, przygotowuje materiały dla mediów.",
+  "iwa_coverage_pct": 57,
+  "physical_pct": 0,
+  "ai_reason_pl": "Wg danych Microsoftu czynności odpowiadające ok. 57% pracy w tym zawodzie pojawiają się w rozmowach z AI (Copilot); zadania fizyczne to ok. 0%. Pisanie materiałów i informowanie opinii publicznej są pokryte, ale plany marketingowe (ok. 21%) i komunikacja o strategii nie.",
+  "desc_source": "O*NET OnLine (opis zawodu)",
+  "ai_reason_source": "Microsoft Research working-with-ai v1.1 (IWA, wagi SOC–IWA, zadania fizyczne) + O*NET"
  },
  {
   "soc": "27-1024",
@@ -1023,7 +1447,15 @@
   "outlook_en": "Decline",
   "outlook_pl": "Spadek",
   "openings_per_year": 16000,
-  "projection_source": "BLS Employment Projections 2025-2035 (via O*NET OnLine)"
+  "projection_source": "BLS Employment Projections 2025-2035 (via O*NET OnLine)",
+  "pl_short": "Grafik",
+  "desc_en": "Design or create graphics to meet specific commercial or promotional needs, such as packaging, displays, or logos. May use a variety of mediums to achieve artistic or decorative effects.",
+  "desc_pl": "Projektuje grafiki: opakowania, ekspozycje, logo i materiały reklamowe.",
+  "iwa_coverage_pct": 85,
+  "physical_pct": 6,
+  "ai_reason_pl": "Wg danych Microsoftu czynności odpowiadające ok. 85% pracy w tym zawodzie pojawiają się w rozmowach z AI (Copilot); zadania fizyczne to ok. 6%. Tworzenie projektów wizualnych (ok. 45%) i omawianie specyfikacji występują w rozmowach z AI.",
+  "desc_source": "O*NET OnLine (opis zawodu)",
+  "ai_reason_source": "Microsoft Research working-with-ai v1.1 (IWA, wagi SOC–IWA, zadania fizyczne) + O*NET"
  },
  {
   "soc": "19-3093",
@@ -1042,7 +1474,15 @@
   "outlook_en": "Average",
   "outlook_pl": "Średnio",
   "openings_per_year": 300,
-  "projection_source": "BLS Employment Projections 2025-2035 (via O*NET OnLine)"
+  "projection_source": "BLS Employment Projections 2025-2035 (via O*NET OnLine)",
+  "pl_short": "Historyk",
+  "desc_en": "Research, analyze, record, and interpret the past as recorded in sources, such as government and institutional records, newspapers and other periodicals, photographs, interviews, films, electronic media, and unpublished manuscripts, such as personal diaries and letters.",
+  "desc_pl": "Bada, analizuje i interpretuje przeszłość na podstawie archiwów, prasy i innych źródeł.",
+  "iwa_coverage_pct": 95,
+  "physical_pct": 14,
+  "ai_reason_pl": "Wg danych Microsoftu czynności odpowiadające ok. 95% pracy w tym zawodzie pojawiają się w rozmowach z AI (Copilot); zadania fizyczne to ok. 14%. Badania historyczne (ok. 40%), prezentowanie ich wyników i zbieranie informacji ze źródeł to niemal cały zawód i w pełni obecne w rozmowach z AI.",
+  "desc_source": "O*NET OnLine (opis zawodu)",
+  "ai_reason_source": "Microsoft Research working-with-ai v1.1 (IWA, wagi SOC–IWA, zadania fizyczne) + O*NET"
  },
  {
   "soc": "25-2021",
@@ -1061,7 +1501,15 @@
   "outlook_en": "Little or no change",
   "outlook_pl": "Bez zmian lub niewielka zmiana",
   "openings_per_year": 87500,
-  "projection_source": "BLS Employment Projections 2025-2035 (via O*NET OnLine)"
+  "projection_source": "BLS Employment Projections 2025-2035 (via O*NET OnLine)",
+  "pl_short": "Nauczyciel podst.",
+  "desc_en": "Teach academic and social skills to students at the elementary school level.",
+  "desc_pl": "Uczy dzieci w szkole podstawowej umiejętności akademickich i społecznych.",
+  "iwa_coverage_pct": 43,
+  "physical_pct": 30,
+  "ai_reason_pl": "Wg danych Microsoftu czynności odpowiadające ok. 43% pracy w tym zawodzie pojawiają się w rozmowach z AI (Copilot); zadania fizyczne to ok. 30%. Opracowywanie programów i ocena uczniów (razem ok. 26%) prawie nie występują w rozmowach z AI; pokryte są doradzanie, obserwacja zachowań i przygotowywanie materiałów.",
+  "desc_source": "O*NET OnLine (opis zawodu)",
+  "ai_reason_source": "Microsoft Research working-with-ai v1.1 (IWA, wagi SOC–IWA, zadania fizyczne) + O*NET"
  },
  {
   "soc": "25-2031",
@@ -1080,7 +1528,15 @@
   "outlook_en": "Little or no change",
   "outlook_pl": "Bez zmian lub niewielka zmiana",
   "openings_per_year": 63500,
-  "projection_source": "BLS Employment Projections 2025-2035 (via O*NET OnLine)"
+  "projection_source": "BLS Employment Projections 2025-2035 (via O*NET OnLine)",
+  "pl_short": "Nauczyciel liceum",
+  "desc_en": "Teach one or more subjects to students at the secondary school level.",
+  "desc_pl": "Uczy jednego lub kilku przedmiotów w szkole średniej.",
+  "iwa_coverage_pct": 42,
+  "physical_pct": 23,
+  "ai_reason_pl": "Wg danych Microsoftu czynności odpowiadające ok. 42% pracy w tym zawodzie pojawiają się w rozmowach z AI (Copilot); zadania fizyczne to ok. 23%. Opracowywanie programów i ocena uczniów (razem ok. 27%) prawie nie występują w rozmowach z AI; pokryte są obserwacja uczniów, doradzanie i materiały dydaktyczne.",
+  "desc_source": "O*NET OnLine (opis zawodu)",
+  "ai_reason_source": "Microsoft Research working-with-ai v1.1 (IWA, wagi SOC–IWA, zadania fizyczne) + O*NET"
  },
  {
   "soc": "47-2061",
@@ -1099,7 +1555,15 @@
   "outlook_en": "Much faster than average",
   "outlook_pl": "Znacznie szybciej niż średnio",
   "openings_per_year": 120000,
-  "projection_source": "BLS Employment Projections 2025-2035 (via O*NET OnLine)"
+  "projection_source": "BLS Employment Projections 2025-2035 (via O*NET OnLine)",
+  "pl_short": "Robotnik budowlany",
+  "desc_en": "Perform tasks involving physical labor at construction sites. May operate hand and power tools of all types: air hammers, earth tampers, cement mixers, small mechanical hoists, surveying and measuring equipment, and a variety of other equipment and instruments. May clean and prepare sites, dig trenches, set braces to support the sides of excavations, erect scaffolding, and clean up rubble, debris, and other waste materials. May assist other craft workers.",
+  "desc_pl": "Wykonuje prace fizyczne na budowie, obsługując narzędzia ręczne i mechaniczne.",
+  "iwa_coverage_pct": 7,
+  "physical_pct": 90,
+  "ai_reason_pl": "Wg danych Microsoftu czynności odpowiadające ok. 7% pracy w tym zawodzie pojawiają się w rozmowach z AI (Copilot); zadania fizyczne to ok. 90%. Sprzątanie narzędzi, ogólne roboty budowlane, obsługa pomp i układanie materiałów to praca fizyczna (ok. 90%) praktycznie nieobecna w rozmowach z AI.",
+  "desc_source": "O*NET OnLine (opis zawodu)",
+  "ai_reason_source": "Microsoft Research working-with-ai v1.1 (IWA, wagi SOC–IWA, zadania fizyczne) + O*NET"
  },
  {
   "soc": "47-2111",
@@ -1118,7 +1582,15 @@
   "outlook_en": "Much faster than average",
   "outlook_pl": "Znacznie szybciej niż średnio",
   "openings_per_year": 72700,
-  "projection_source": "BLS Employment Projections 2025-2035 (via O*NET OnLine)"
+  "projection_source": "BLS Employment Projections 2025-2035 (via O*NET OnLine)",
+  "pl_short": "Elektryk",
+  "desc_en": "Install, maintain, and repair electrical wiring, equipment, and fixtures. Ensure that work is in accordance with relevant codes. May install or service street lights, intercom systems, or electrical control systems.",
+  "desc_pl": "Instaluje, konserwuje i naprawia instalacje, urządzenia i osprzęt elektryczny zgodnie z przepisami.",
+  "iwa_coverage_pct": 46,
+  "physical_pct": 66,
+  "ai_reason_pl": "Wg danych Microsoftu czynności odpowiadające ok. 46% pracy w tym zawodzie pojawiają się w rozmowach z AI (Copilot); zadania fizyczne to ok. 66%. Testowanie urządzeń (ok. 18%) jest pokryte, natomiast montaż i naprawy (łącznie ok. 30%) nie, a ok. dwie trzecie pracy jest fizyczne.",
+  "desc_source": "O*NET OnLine (opis zawodu)",
+  "ai_reason_source": "Microsoft Research working-with-ai v1.1 (IWA, wagi SOC–IWA, zadania fizyczne) + O*NET"
  },
  {
   "soc": "47-2152",
@@ -1137,7 +1609,15 @@
   "outlook_en": "Much faster than average",
   "outlook_pl": "Znacznie szybciej niż średnio",
   "openings_per_year": 42000,
-  "projection_source": "BLS Employment Projections 2025-2035 (via O*NET OnLine)"
+  "projection_source": "BLS Employment Projections 2025-2035 (via O*NET OnLine)",
+  "pl_short": "Hydraulik",
+  "desc_en": "Assemble, install, alter, and repair pipelines or pipe systems that carry water, steam, air, or other liquids or gases. May install heating and cooling equipment and mechanical control systems. Includes sprinkler fitters.",
+  "desc_pl": "Montuje, instaluje i naprawia rurociągi i instalacje przesyłające wodę, parę, powietrze i gazy.",
+  "iwa_coverage_pct": 21,
+  "physical_pct": 81,
+  "ai_reason_pl": "Wg danych Microsoftu czynności odpowiadające ok. 21% pracy w tym zawodzie pojawiają się w rozmowach z AI (Copilot); zadania fizyczne to ok. 81%. Montaż instalacji wodnych i grzewczych (łącznie ok. 30%) i inspekcje nie występują w rozmowach z AI, a ok. 81% pracy jest fizyczne.",
+  "desc_source": "O*NET OnLine (opis zawodu)",
+  "ai_reason_source": "Microsoft Research working-with-ai v1.1 (IWA, wagi SOC–IWA, zadania fizyczne) + O*NET"
  },
  {
   "soc": "47-2031",
@@ -1156,7 +1636,15 @@
   "outlook_en": "Average",
   "outlook_pl": "Średnio",
   "openings_per_year": 62800,
-  "projection_source": "BLS Employment Projections 2025-2035 (via O*NET OnLine)"
+  "projection_source": "BLS Employment Projections 2025-2035 (via O*NET OnLine)",
+  "pl_short": "Cieśla",
+  "desc_en": "Construct, erect, install, or repair structures and fixtures made of wood and comparable materials, such as concrete forms; building frameworks, including partitions, joists, studding, and rafters; and wood stairways, window and door frames, and hardwood floors. May also install cabinets, siding, drywall, and batt or roll insulation. Includes brattice builders who build doors or brattices (ventilation walls or partitions) in underground passageways.",
+  "desc_pl": "Buduje, montuje i naprawia konstrukcje i elementy z drewna i podobnych materiałów.",
+  "iwa_coverage_pct": 18,
+  "physical_pct": 78,
+  "ai_reason_pl": "Wg danych Microsoftu czynności odpowiadające ok. 18% pracy w tym zawodzie pojawiają się w rozmowach z AI (Copilot); zadania fizyczne to ok. 78%. Budowanie konstrukcji (ok. 23%) i ustawianie materiałów to praca fizyczna (ok. 78%); w rozmowach z AI pojawiają się głównie pomiary.",
+  "desc_source": "O*NET OnLine (opis zawodu)",
+  "ai_reason_source": "Microsoft Research working-with-ai v1.1 (IWA, wagi SOC–IWA, zadania fizyczne) + O*NET"
  },
  {
   "soc": "47-2181",
@@ -1175,7 +1663,15 @@
   "outlook_en": "Faster than average",
   "outlook_pl": "Szybciej niż średnio",
   "openings_per_year": 12000,
-  "projection_source": "BLS Employment Projections 2025-2035 (via O*NET OnLine)"
+  "projection_source": "BLS Employment Projections 2025-2035 (via O*NET OnLine)",
+  "pl_short": "Dekarz",
+  "desc_en": "Cover roofs of structures with shingles, slate, asphalt, aluminum, wood, or related materials. May spray roofs, sidings, and walls with material to bind, seal, insulate, or soundproof sections of structures.",
+  "desc_pl": "Pokrywa dachy gontem, łupkiem, asfaltem, blachą i innymi materiałami.",
+  "iwa_coverage_pct": 4,
+  "physical_pct": 96,
+  "ai_reason_pl": "Wg danych Microsoftu czynności odpowiadające ok. 4% pracy w tym zawodzie pojawiają się w rozmowach z AI (Copilot); zadania fizyczne to ok. 96%. Budowanie (ok. 50%), nakładanie powłok i roboty budowlane to w ok. 96% praca fizyczna, praktycznie nieobecna w rozmowach z AI.",
+  "desc_source": "O*NET OnLine (opis zawodu)",
+  "ai_reason_source": "Microsoft Research working-with-ai v1.1 (IWA, wagi SOC–IWA, zadania fizyczne) + O*NET"
  },
  {
   "soc": "49-3023",
@@ -1194,7 +1690,15 @@
   "outlook_en": "Faster than average",
   "outlook_pl": "Szybciej niż średnio",
   "openings_per_year": 66200,
-  "projection_source": "BLS Employment Projections 2025-2035 (via O*NET OnLine)"
+  "projection_source": "BLS Employment Projections 2025-2035 (via O*NET OnLine)",
+  "pl_short": "Mechanik samochodowy",
+  "desc_en": "Diagnose, adjust, repair, or overhaul automotive vehicles.",
+  "desc_pl": "Diagnozuje, reguluje, naprawia i remontuje pojazdy.",
+  "iwa_coverage_pct": 36,
+  "physical_pct": 84,
+  "ai_reason_pl": "Wg danych Microsoftu czynności odpowiadające ok. 36% pracy w tym zawodzie pojawiają się w rozmowach z AI (Copilot); zadania fizyczne to ok. 84%. Naprawy części i narzędzi oraz przeglądy pojazdów (ok. 31%) nie występują w rozmowach z AI, a ok. 84% pracy jest fizyczne.",
+  "desc_source": "O*NET OnLine (opis zawodu)",
+  "ai_reason_source": "Microsoft Research working-with-ai v1.1 (IWA, wagi SOC–IWA, zadania fizyczne) + O*NET"
  },
  {
   "soc": "53-3032",
@@ -1213,7 +1717,15 @@
   "outlook_en": "Average",
   "outlook_pl": "Średnio",
   "openings_per_year": 214500,
-  "projection_source": "BLS Employment Projections 2025-2035 (via O*NET OnLine)"
+  "projection_source": "BLS Employment Projections 2025-2035 (via O*NET OnLine)",
+  "pl_short": "Kierowca ciężarówki",
+  "desc_en": "Drive a tractor-trailer combination or a truck with a capacity of at least 26,001 pounds Gross Vehicle Weight (GVW). May be required to unload truck. Requires commercial drivers' license. Includes tow truck drivers.",
+  "desc_pl": "Prowadzi ciężarówkę z naczepą o dużej masie całkowitej, czasem sam rozładowuje towar.",
+  "iwa_coverage_pct": 35,
+  "physical_pct": 65,
+  "ai_reason_pl": "Wg danych Microsoftu czynności odpowiadające ok. 35% pracy w tym zawodzie pojawiają się w rozmowach z AI (Copilot); zadania fizyczne to ok. 65%. Prowadzenie pojazdu (ok. 18%), załadunek i kontrole pojazdu to praca fizyczna nieobecna w rozmowach z AI; pokryte jest głównie czytanie dokumentów.",
+  "desc_source": "O*NET OnLine (opis zawodu)",
+  "ai_reason_source": "Microsoft Research working-with-ai v1.1 (IWA, wagi SOC–IWA, zadania fizyczne) + O*NET"
  },
  {
   "soc": "33-3051",
@@ -1232,7 +1744,15 @@
   "outlook_en": "Average",
   "outlook_pl": "Średnio",
   "openings_per_year": 51500,
-  "projection_source": "BLS Employment Projections 2025-2035 (via O*NET OnLine)"
+  "projection_source": "BLS Employment Projections 2025-2035 (via O*NET OnLine)",
+  "pl_short": "Policjant",
+  "desc_en": "Maintain order and protect life and property by enforcing local, tribal, state, or federal laws and ordinances. Perform a combination of the following duties: patrol a specific area; direct traffic; issue traffic summonses; investigate accidents; apprehend and arrest suspects, or serve legal processes of courts. Includes police officers working at educational institutions.",
+  "desc_pl": "Utrzymuje porządek i chroni życie i mienie, egzekwując przepisy prawa.",
+  "iwa_coverage_pct": 45,
+  "physical_pct": 55,
+  "ai_reason_pl": "Wg danych Microsoftu czynności odpowiadające ok. 45% pracy w tym zawodzie pojawiają się w rozmowach z AI (Copilot); zadania fizyczne to ok. 55%. Zapewnianie bezpieczeństwa i dochodzenia są pokryte w rozmowach z AI, a monitorowanie terenu, przesłuchania i powiadamianie o zagrożeniach nie.",
+  "desc_source": "O*NET OnLine (opis zawodu)",
+  "ai_reason_source": "Microsoft Research working-with-ai v1.1 (IWA, wagi SOC–IWA, zadania fizyczne) + O*NET"
  },
  {
   "soc": "33-2011",
@@ -1251,6 +1771,14 @@
   "outlook_en": "Average",
   "outlook_pl": "Średnio",
   "openings_per_year": 26800,
-  "projection_source": "BLS Employment Projections 2025-2035 (via O*NET OnLine)"
+  "projection_source": "BLS Employment Projections 2025-2035 (via O*NET OnLine)",
+  "pl_short": "Strażak",
+  "desc_en": "Control and extinguish fires or respond to emergency situations where life, property, or the environment is at risk. Duties may include fire prevention, emergency medical service, hazardous material response, search and rescue, and disaster assistance.",
+  "desc_pl": "Gasi pożary i reaguje na zagrożenia dla życia, mienia i środowiska.",
+  "iwa_coverage_pct": 21,
+  "physical_pct": 77,
+  "ai_reason_pl": "Wg danych Microsoftu czynności odpowiadające ok. 21% pracy w tym zawodzie pojawiają się w rozmowach z AI (Copilot); zadania fizyczne to ok. 77%. Ochrona przed pożarem i powodzią (ok. 26%) oraz interwencje kryzysowe są praktycznie nieobecne w rozmowach z AI, a ok. 77% pracy jest fizyczne.",
+  "desc_source": "O*NET OnLine (opis zawodu)",
+  "ai_reason_source": "Microsoft Research working-with-ai v1.1 (IWA, wagi SOC–IWA, zadania fizyczne) + O*NET"
  }
 ]
