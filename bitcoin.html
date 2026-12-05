@@ -97,6 +97,46 @@
       .tabela td:first-child { color: var(--tekst-slaby); font-size: 0.8rem; }
       .tabela td:nth-child(2) { font-weight: 600; }
     }
+
+    [hidden] { display: none !important; }
+    /* ---- prognozy ---- */
+    .prog-uwaga { border: 2px solid #b8862b; background: #261d0c; color: #f3dfae; border-radius: 12px; padding: 12px 14px; font-size: 0.95rem; line-height: 1.5; margin: 0 0 12px; }
+    .prog-uwaga b { color: #ffd166; }
+    .prog-uwaga.maly-baner { padding: 7px 10px; font-size: 0.82rem; margin: 0 0 10px; }
+    label.check.prog { border: 1px dashed #d9a23c; border-radius: 12px; padding: 0 10px 0 8px; color: #ffd166; }
+    .prog-sekcja h3 { margin-top: 18px; }
+    .prog-sekcja .male { font-size: 0.82rem; color: var(--tekst-slaby); line-height: 1.45; }
+    table.prog { min-width: 980px; }
+    table.prog td, table.prog th { white-space: normal; }
+    table.prog td.n { font-variant-numeric: tabular-nums; white-space: nowrap; }
+    table.prog td.tekst-kol { min-width: 300px; line-height: 1.45; }
+    table.prog td.pew { min-width: 150px; }
+    table.prog td.n small { display: block; color: var(--tekst-slaby); font-size: 0.74rem; }
+    .bear { color: #ff8a8a; } .bull { color: #5fe39a; } .base { color: #ffd166; }
+    .pewnosc { display: inline-block; border: 1px solid var(--obramowanie-2); border-radius: 999px; padding: 1px 9px; font-size: 0.78rem; white-space: nowrap; }
+    .pewnosc.umiarkowana { border-color: #b8862b; color: #ffd166; }
+    .pewnosc.niska { border-color: #c9714a; color: #ffb28a; }
+    .pewnosc.bardzo-niska { border-color: #c04a4a; color: #ff8a8a; }
+    .prog-sekcja details { border: 1px solid var(--obramowanie); border-radius: 10px; padding: 6px 12px; margin: 8px 0; background: var(--tlo-wew); }
+    .prog-sekcja summary { cursor: pointer; font-weight: 600; min-height: 32px; display: flex; align-items: center; }
+    .prog-sekcja code { font-size: 0.85em; }
+    @media (max-width: 820px) {
+      table.prog { min-width: 0; }
+      .tabela table.prog thead { display: none; }
+      .tabela table.prog tr { display: block; border: 1px solid var(--obramowanie); border-radius: 12px; padding: 8px 10px; margin: 0 0 10px; }
+      .tabela table.prog td { display: flex; justify-content: space-between; gap: 12px; padding: 3px 0; border: 0; text-align: right; font-weight: 400; color: var(--tekst-tresc); font-size: 0.86rem; }
+      .tabela table.prog td::before { content: attr(data-l); color: var(--tekst-slaby); text-align: left; flex: 0 0 38%; font-size: 0.78rem; }
+      .tabela table.prog td:first-child { display: block; text-align: left; color: var(--tekst); font-size: 0.95rem; font-weight: 650; }
+      .tabela table.prog td:first-child::before { display: none; }
+      .tabela table.prog td:first-child br { display: none; }
+      .tabela table.prog td:first-child small { margin-left: 8px; }
+      .tabela table.prog td:nth-child(2) { font-weight: 400; }
+      .tabela table.prog td.n small { display: inline; margin-left: 6px; }
+      .tabela table.prog td.tekst-kol, .tabela table.prog td.pew { display: block; text-align: left; min-width: 0; }
+      .tabela table.prog td.pew::before { display: block; margin-bottom: 3px; }
+      .tabela table.prog td.tekst-kol::before { display: block; margin-bottom: 2px; }
+      .tabela table.prog td.n { white-space: normal; }
+    }
   </style>
 </head>
 <body>
@@ -145,7 +185,7 @@
 
   <main class="tresc">
     <h1>Bitcoin</h1>
-    <p class="lead">Kurs BTC/USD od 2010 roku do dziś z kluczowymi wydarzeniami: halvingami, regulacjami, szokami makro, upadkami giełd i decyzjami instytucji. Kliknij wydarzenie na osi czasu, aby przybliżyć wykres; najedź na znacznik, aby zobaczyć opis i wpływ na cenę. Wszystkie ceny i procenty wyliczono z prawdziwych danych dziennych (źródła na dole strony).</p>
+    <p class="lead">Kurs BTC/USD od 2010 roku do dziś z kluczowymi wydarzeniami: halvingami, regulacjami, szokami makro, upadkami giełd i decyzjami instytucji. Kliknij wydarzenie na osi czasu, aby przybliżyć wykres; najedź na znacznik, aby zobaczyć opis i wpływ na cenę. Wszystkie ceny i procenty wyliczono z prawdziwych danych dziennych (źródła na dole strony). Na prawo od ostatniej ceny, jako osobna warstwa, są <b>prognozy</b> na 1 miesiąc – 3 lata (model statystyczny, cele analityków, rynki opcji i predykcji) – to scenariusze, nie fakty.</p>
 
     <section class="staty" aria-label="Podsumowanie">
       <div class="stat"><div class="et">Kurs BTC/USD</div><div class="wart" id="s-kurs">–</div><div class="pod" id="s-kurs-pod">–</div></div>
@@ -168,12 +208,14 @@
             <button type="button" data-v="all" aria-pressed="true">Wszystko</button>
             <button type="button" data-v="5" aria-pressed="false">5 lat</button>
             <button type="button" data-v="1" aria-pressed="false">1 rok</button>
+            <button type="button" data-v="prog" id="btn-prog" aria-pressed="false" hidden>Prognoza</button>
           </div>
           <select id="cykl" aria-label="Cykl halvingowy"><option value="">Cykl…</option></select>
         </div>
         <button type="button" class="maly" id="reset">Resetuj zoom</button>
         <label class="check"><input type="checkbox" id="pok-wma" checked><span class="linia" style="color:#8fc1ff"></span>200WMA</label>
         <label class="check"><input type="checkbox" id="pok-rp" checked><span class="linia" style="color:#c79bff;border-top-style:dashed"></span>Realized price</label>
+        <label class="check prog" id="lab-prog" hidden><input type="checkbox" id="pok-prog" checked><span class="linia" style="color:#ffd166;border-top-style:dashed"></span>Prognozy</label>
       </div>
       <div class="sterowanie">
         <div class="przelacznik" id="kierunek">
@@ -183,6 +225,7 @@
         </div>
         <div class="chipy" id="kategorie"></div>
       </div>
+      <div class="prog-uwaga maly-baner" id="baner-prog" hidden><b>Prognozy ≠ fakty.</b> Przerywane linie, wachlarz i rombki na prawo od ostatniej ceny to scenariusze modelu statystycznego i cudze opinie – nie dane i nie porada inwestycyjna.</div>
       <div class="uklad">
         <div class="wykres"><canvas id="wykres" aria-label="Wykres kursu bitcoina z wydarzeniami" role="img"></canvas></div>
         <aside class="os" aria-label="Oś czasu wydarzeń">
@@ -192,8 +235,33 @@
       </div>
       <div class="info">
         <span id="status">Wczytywanie danych…</span>
-        <span>Zoom: kółko myszy lub szczypanie · przesuwanie: przeciągnij · <span class="wzrost">●</span> wzrost · <span class="spadek">●</span> spadek (zmiana 30 dni)</span>
+        <span>Zoom: kółko myszy lub szczypanie · przesuwanie: przeciągnij · <span class="wzrost">●</span> wzrost · <span class="spadek">●</span> spadek (zmiana 30 dni)<span id="leg-prog" hidden> · <span style="color:#ffd166">◆ cele analityków (kliknij = źródło) · pasma 50% / 80% modelu · linie przerywane: bear / base / bull</span></span></span>
       </div>
+    </section>
+
+
+    <section class="karta tekst prog-sekcja" id="prognozy" aria-label="Prognozy ceny BTC" hidden>
+      <h2>Prognozy ceny BTC: 1 miesiąc – 3 lata</h2>
+      <div class="prog-uwaga" id="prog-uwaga"></div>
+      <p id="prog-wstep"></p>
+      <h3>Scenariusze i przedziały</h3>
+      <div class="tabela"><table class="prog">
+        <thead><tr><th>Horyzont</th><th>Bear<br><small>10. percentyl</small></th><th>Base<br><small>mediana modelu</small></th><th>Bull<br><small>90. percentyl</small></th><th>Przedział 50%<br><small>25.–75. perc.</small></th><th>Przedział 80%<br><small>10.–90. perc.</small></th><th>Analitycy<br><small>mediana celów</small></th><th>Pewność</th><th>Uzasadnienie</th></tr></thead>
+        <tbody id="tab-prog"></tbody>
+      </table></div>
+      <p class="male" id="prog-regula"></p>
+      <h3>Cele analityków i instytucji</h3>
+      <div class="tabela"><table class="prog">
+        <thead><tr><th>Kto</th><th>Data publikacji</th><th>Cel</th><th>Horyzont</th><th>Szansa wg modelu</th><th>Uwagi</th><th>Źródło</th></tr></thead>
+        <tbody id="tab-analitycy"></tbody>
+      </table></div>
+      <p class="male">„Szansa wg modelu” = prawdopodobieństwo, że cena będzie ≥ celu na najbliższym horyzoncie (z naszego modelu statystycznego). Cele z listopada i początku grudnia w dużej części powstały przed spadkiem do ok. 43 tys. $ (kolumna „Uwagi”). Rzeczywista cena nie musi trafić w żaden z nich.</p>
+      <h3>Punkty odniesienia (nie wchodzą do scenariuszy)</h3>
+      <div class="tabela"><table class="prog">
+        <thead><tr><th>Horyzont</th><th>Opcje Deribit<br><small>25.–75. perc., ryzyko-neutralnie</small></th><th>Rynek predykcji</th><th>Model – wariant z całej historii<br><small>10.–90. perc.</small></th><th>Analogi cykli po halvingu<br><small>mnożnik ceny, n=3</small></th><th>Power law<br><small>„fair value”</small></th></tr></thead>
+        <tbody id="tab-ref"></tbody>
+      </table></div>
+      <div id="prog-metody"></div>
     </section>
 
     <section class="karta tekst" aria-label="Punkty opłacalności">
@@ -220,7 +288,7 @@
       </ul>
       <h3>Odświeżanie na żywo</h3>
       <p id="live-opis">Po otwarciu strona pobiera ostatnie świece dzienne z publicznego API Bitstamp (to samo źródło co dane historyczne) i bieżący kurs spot z Coinbase. Jeśli API nie odpowiada, wykres pokazuje dane statyczne zapisane w pliku <code>data/btc-daily.json</code>.</p>
-      <p class="uwaga"><b>To nie jest porada inwestycyjna.</b> Strona ma charakter edukacyjny i historyczny. Kurs bitcoina jest bardzo zmienny, a przeszłe zachowanie ceny po halvingach czy innych wydarzeniach nie gwarantuje podobnych ruchów w przyszłości. Związek wydarzeń z ceną jest czasowy, nie zawsze przyczynowy.</p>
+      <p class="uwaga"><b>To nie jest porada inwestycyjna.</b> Strona ma charakter edukacyjny i historyczny. Prognozy w sekcji powyżej są scenariuszami modelowymi i cudzymi opiniami, nie faktami. Kurs bitcoina jest bardzo zmienny, a przeszłe zachowanie ceny po halvingach czy innych wydarzeniach nie gwarantuje podobnych ruchów w przyszłości. Związek wydarzeń z ceną jest czasowy, nie zawsze przyczynowy.</p>
     </section>
   </main>
 

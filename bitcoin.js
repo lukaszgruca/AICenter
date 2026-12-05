@@ -85,6 +85,209 @@
     return zdarzenia.filter((e) => filtr.kat.has(e.category) && (filtr.kier === 'all' || e.direction === filtr.kier));
   }
 
+  // ================= PROGNOZY (osobna warstwa; dane historyczne bez zmian) =================
+  let fc = null;            // data/btc-forecasts.json
+  let progOn = true;        // przełącznik „Prognozy”
+  const KOL_FC = '#ffd166';
+  const FC_MARGINES = 30 * DZIEN;
+
+  function fcKoniec() { return fc && progOn ? ms(fc.fan.dates[fc.fan.dates.length - 1]) + FC_MARGINES : ceny[ceny.length - 1].x; }
+  function usdK(v) {
+    if (v == null || !isFinite(v)) return '–';
+    if (v >= 1e5) return nfInt.format(Math.round(v / 1000)) + ' tys. $';
+    if (v >= 1000) return nf1.format(v / 1000) + ' tys. $';
+    return nfInt.format(Math.round(v)) + ' $';
+  }
+  function pct(p) { if (p == null) return '–'; if (p < 0.005) return '<1%'; if (p > 0.995) return '>99%'; return Math.round(p * 100) + '%'; }
+  function fcNaglowek(h) { return h.label + ' (' + dataPl(ms(h.date)) + ')'; }
+  function zmianaPct(v) { return proc((v / fc.meta.anchor_price - 1) * 100); }
+  function fcDatasets() {
+    const S0 = fc.meta.anchor_price, x0 = ms(fc.meta.anchor_date), F = fc.fan;
+    const sciezka = (k) => [{ x: x0, y: S0, i: -1 }].concat(F.days.map((d, i) => ({ x: ms(F.dates[i]), y: F['q' + k][i], i })));
+    const bazowe = { type: 'line', parsing: false, normalized: true, pointRadius: 0, pointHitRadius: 0, hidden: !progOn };
+    const band = (k, kolor) => Object.assign({}, bazowe, { fc: 'fan', data: sciezka(k), borderWidth: 0, backgroundColor: kolor, tension: 0.15 });
+    const sc = (nazwa, klucz, kol) => Object.assign({}, bazowe, {
+      fc: 'scen', fcKlucz: klucz, fcNazwa: nazwa, label: 'Scenariusz ' + nazwa,
+      data: [{ x: x0, y: S0, h: -1 }].concat(fc.horizons.map((h, i) => ({ x: ms(h.date), y: h.scenario[klucz], h: i }))),
+      borderColor: kol, borderDash: [7, 5], borderWidth: 1.8, pointRadius: (c) => (c.dataIndex === 0 ? 0 : 3.5), pointHoverRadius: 6, pointHitRadius: 0,
+      pointBackgroundColor: kol, pointBorderColor: 'rgba(15,20,26,0.9)', order: 1
+    });
+    return [
+      Object.assign(band('0.1'), { label: 'p10' , order: 7, fcRola: 'q10' }),
+      Object.assign(band('0.9', 'rgba(255,209,102,0.10)'), { label: 'Przedział 80%', fill: '-1', order: 7, fcRola: 'q90' }),
+      Object.assign(band('0.25'), { label: 'p25', order: 6, fcRola: 'q25' }),
+      Object.assign(band('0.75', 'rgba(255,209,102,0.20)'), { label: 'Przedział 50%', fill: '-1', order: 6, fcRola: 'q75' }),
+      Object.assign({}, bazowe, { fc: 'med', label: 'Mediana modelu', data: sciezka('0.5'), borderColor: 'rgba(255,209,102,0.75)', borderWidth: 1.2, tension: 0.15, order: 5, pointHitRadius: 0 }),
+      sc('bear', 'bear', '#ff7b7b'), sc('base', 'base', KOL_FC), sc('bull', 'bull', '#4fe08f'),
+      {
+        type: 'scatter', fc: 'analyst', label: 'Cele analityków', parsing: false, hidden: !progOn, order: 0,
+        data: fc.analysts.map((a, i) => ({ x: ms(a.target_date), y: a.target, a: i })),
+        pointStyle: 'rectRot', pointRadius: 6.5, pointHoverRadius: 9, pointBackgroundColor: '#fff3c9', pointBorderColor: '#b8862b', pointBorderWidth: 2
+      }
+    ];
+  }
+  function fcTablice() { // punkty widoczne w dopasowaniu osi Y
+    if (!fc || !progOn) return [];
+    return chart.data.datasets.filter((d) => d.fc && d.fc !== 'med').map((d) => d.data);
+  }
+  function fcZaznaczProgn(wlacz) {
+    progOn = wlacz;
+    $('pok-prog').checked = wlacz;
+    chart.data.datasets.forEach((d) => { if (d.fc) d.hidden = !wlacz; });
+    $('baner-prog').hidden = !wlacz; $('leg-prog').hidden = !wlacz;
+    chart.options.plugins.zoom.limits.x.max = fcKoniec();
+    const sx = chart.scales.x; const maxHist = ceny[ceny.length - 1].x;
+    const wszystko = $('zakres').querySelector('[data-v="all"]').getAttribute('aria-pressed') === 'true';
+    if (wlacz && wszystko) ustawZakres(ceny[0].x, fcKoniec());
+    else if (!wlacz && sx.max > maxHist) ustawZakres(sx.min, maxHist);
+    else dopasujY();
+    chart.update('none');
+  }
+  function fcTooltipTytul(it) {
+    const r = it.raw, d = it.dataset;
+    if (d.fc === 'analyst') { const a = fc.analysts[r.a]; return 'Cel: ' + a.who; }
+    if (d.fc === 'scen') return r.h < 0 ? 'Punkt wyjścia prognoz · ' + dataPl(r.x) : 'Prognoza modelu · ' + fcNaglowek(fc.horizons[r.h]);
+    return dataPl(r.x) + ' · prognoza modelu (nie fakt)';
+  }
+  function fcTooltipLinie(it) {
+    const r = it.raw, d = it.dataset;
+    if (d.fc === 'analyst') {
+      const a = fc.analysts[r.a]; let host = ''; try { host = new URL(a.url).hostname.replace(/^www\./, ''); } catch (e) { host = a.url; }
+      return ['Cel: ' + a.label, 'Opublikowano: ' + dataPl(ms(a.date)) + ' · horyzont ' + a.horizon + ' (do ' + dataPl(ms(a.target_date)) + ')',
+        'Szansa wg modelu na ≥ cel: ' + pct(a.model_p_ge_target) + ' (' + a.ratio_to_spot.toFixed(1).replace('.', ',') + '× obecna cena)',
+        'Przed spadkiem do ~43 tys. $? ' + a.predates_drop, 'Źródło: ' + host + ' (kliknij, aby otworzyć)'];
+    }
+    if (d.fc === 'scen') {
+      if (r.h < 0) return ['Cena: ' + usd(r.y)];
+      const h = fc.horizons[r.h];
+      return [d.fcNazwa.toUpperCase() + ': ' + usdK(r.y) + ' (' + zmianaPct(r.y) + ')',
+        d.fcKlucz === 'base' ? 'Base = mediana modelu' : (d.fcKlucz === 'bear' ? 'Bear = 10. percentyl modelu' : 'Bull = 90. percentyl modelu'),
+        'Przedział 50%: ' + usdK(h.model.q['0.25']) + ' – ' + usdK(h.model.q['0.75']),
+        'Pewność: ' + h.confidence.label, 'Prognoza modelu – nie fakt'];
+    }
+    const i = r.i, F = fc.fan, S0 = fc.meta.anchor_price;
+    const g = (k) => (i < 0 ? S0 : F['q' + k][i]);
+    return ['Percentyle modelu (rozkład, nie pewnik):', 'p90: ' + usdK(g('0.9')), 'p75: ' + usdK(g('0.75')), 'mediana: ' + usdK(g('0.5')), 'p25: ' + usdK(g('0.25')), 'p10: ' + usdK(g('0.1'))];
+  }
+
+  const pluginProgn = {
+    id: 'prognoza',
+    beforeDatasetsDraw(c) {
+      if (!fc || !progOn) return;
+      const { ctx, chartArea: a, scales: { x } } = c;
+      const px = x.getPixelForValue(ms(fc.meta.anchor_date));
+      if (px > a.right) return;
+      ctx.save();
+      ctx.beginPath(); ctx.rect(a.left, a.top, a.right - a.left, a.bottom - a.top); ctx.clip();
+      const l = Math.max(px, a.left);
+      ctx.fillStyle = 'rgba(255,209,102,0.045)'; ctx.fillRect(l, a.top, a.right - l, a.bottom - a.top);
+      if (px >= a.left) { ctx.strokeStyle = 'rgba(255,209,102,0.55)'; ctx.setLineDash([3, 4]); ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(px, a.top); ctx.lineTo(px, a.bottom); ctx.stroke(); }
+      ctx.setLineDash([]);
+      ctx.fillStyle = 'rgba(255,209,102,0.85)'; ctx.font = '600 11px system-ui, sans-serif'; ctx.textBaseline = 'top';
+      const t = 'PROGNOZA – nie fakt';
+      const tw = ctx.measureText(t).width;
+      if (a.right - l > tw + 14) ctx.fillText(t, l + 7, a.top + 6);
+      ctx.restore();
+    },
+    afterDatasetsDraw(c) { // słupki zakresów (np. CoinShares 60–90 tys. $)
+      if (!fc || !progOn) return;
+      const idx = c.data.datasets.findIndex((d) => d.fc === 'analyst'); if (idx < 0) return;
+      const { ctx, chartArea: a, scales: { x, y } } = c;
+      ctx.save(); ctx.beginPath(); ctx.rect(a.left, a.top, a.right - a.left, a.bottom - a.top); ctx.clip();
+      ctx.strokeStyle = '#b8862b'; ctx.lineWidth = 2;
+      fc.analysts.forEach((an) => {
+        if (an.low == null || an.high == null) return;
+        const px = x.getPixelForValue(ms(an.target_date));
+        ctx.beginPath(); ctx.moveTo(px, y.getPixelForValue(an.low)); ctx.lineTo(px, y.getPixelForValue(an.high)); ctx.stroke();
+        [an.low, an.high].forEach((v) => { const py = y.getPixelForValue(v); ctx.beginPath(); ctx.moveTo(px - 4, py); ctx.lineTo(px + 4, py); ctx.stroke(); });
+      });
+      ctx.restore();
+    }
+  };
+
+  // ---------- sekcja z tabelami ----------
+  function link(u, t) { return '<a href="' + escapeHtml(u) + '" target="_blank" rel="noopener">' + escapeHtml(t) + '</a>'; }
+  function host(u) { try { return new URL(u).hostname.replace(/^www\./, ''); } catch (e) { return u; } }
+  function rysujPrognozy() {
+    const M = fc.meta, H = fc.horizons;
+    $('prognozy').hidden = false; $('lab-prog').hidden = false; $('btn-prog').hidden = false; $('baner-prog').hidden = !progOn; $('leg-prog').hidden = !progOn;
+    $('prog-uwaga').innerHTML = '<b>Prognozy, nie fakty – i nie porada inwestycyjna.</b> Prawdopodobieństwa pochodzą z modelu opartego na historii cen i mogą się mocno mylić. Przedziały pokazują rozrzut możliwych cen, a nie to, gdzie cena „będzie”. Cele analityków to cudze opinie, w dużej części sprzed obecnego spadku.';
+    $('prog-wstep').innerHTML = 'Punkt wyjścia: <b>' + usd(M.anchor_price) + '</b> (' + dataPl(ms(M.anchor_date)) + ', ostatnie zamknięcie dzienne z danych na wykresie). Dane prognoz wyliczono i zebrano <b>' + dataPl(ms(M.generated.slice(0, 10))) + '</b> – nie odświeżają się same; wykres pokazuje je jako osobną warstwę na prawo od ostatniej ceny (przełącznik „Prognozy” i przycisk „Prognoza” nad wykresem). To o ' + nf1.format((1 - M.anchor_price / M.ath_close) * 100) + '% mniej niż rekord zamknięcia (' + usd(M.ath_close) + ').';
+    $('tab-prog').innerHTML = H.map((h) => {
+      const q = h.model.q, b = h.model.backtest, an = h.analysts;
+      const ak = an && an.median ? '<b>' + usdK(an.median) + '</b><small>' + (an.n > 1 ? 'n=' + an.n + ', ' + usdK(an.min) + '–' + usdK(an.max) : 'n=1') + '</small>' : '<span style="color:var(--tekst-slaby)">brak wiarygodnych celów</span>';
+      const klasa = h.confidence.label.replace(' ', '-');
+      const prob = 'P(wyżej niż dziś) ' + pct(h.model.p_up) + '<br>P(> 100 tys. $) ' + pct(h.model.p_gt_100k) + '<br>P(< 30 tys. $) ' + pct(h.model.p_lt_30k);
+      return '<tr><td data-l="Horyzont"><b>' + escapeHtml(h.label) + '</b><br><small style="color:var(--tekst-slaby)">' + dataPl(ms(h.date)) + '</small></td>' +
+        '<td class="n bear" data-l="Bear (p10)">' + usdK(q['0.1']) + '<small>' + zmianaPct(q['0.1']) + '</small></td>' +
+        '<td class="n base" data-l="Base (mediana)">' + usdK(q['0.5']) + '<small>' + zmianaPct(q['0.5']) + '</small></td>' +
+        '<td class="n bull" data-l="Bull (p90)">' + usdK(q['0.9']) + '<small>' + zmianaPct(q['0.9']) + '</small></td>' +
+        '<td class="n" data-l="Przedział 50%">' + usdK(q['0.25']) + ' – ' + usdK(q['0.75']) + '</td>' +
+        '<td class="n" data-l="Przedział 80%">' + usdK(q['0.1']) + ' – ' + usdK(q['0.9']) + '</td>' +
+        '<td class="n" data-l="Analitycy">' + ak + '</td>' +
+        '<td class="pew" data-l="Pewność"><span class="pewnosc ' + klasa + '">' + escapeHtml(h.confidence.label) + '</span><div class="male" style="margin-top:4px">' + prob + '<br>backtest: przedział 80% trafiał w ' + pct(b.cov80) + ' przypadków</div></td>' +
+        '<td class="tekst-kol" data-l="Uzasadnienie">' + escapeHtml(h.justification) + '</td></tr>';
+    }).join('');
+    $('prog-regula').innerHTML = '<b>Reguła scenariuszy:</b> ' + escapeHtml(M.rule_scenarios) + '<br><b>Pewność:</b> ' + escapeHtml(M.confidence_rule);
+    // analitycy
+    $('tab-analitycy').innerHTML = fc.analysts.map((a) =>
+      '<tr><td data-l="Kto"><b>' + escapeHtml(a.who) + '</b></td><td data-l="Data publikacji">' + dataPl(ms(a.date)) + '</td>' +
+      '<td class="n" data-l="Cel">' + (a.low != null ? usdK(a.low) + '–' + usdK(a.high) + ' (środek ' + usdK(a.target) + ')' : usdK(a.target)) + '<small>' + escapeHtml(a.label) + '</small></td>' +
+      '<td data-l="Horyzont">' + a.horizon + '<br><small style="color:var(--tekst-slaby)">do ' + dataPl(ms(a.target_date)) + '</small></td>' +
+      '<td class="n" data-l="Szansa wg modelu">' + pct(a.model_p_ge_target) + '<small>≥ cel, ' + a.ratio_to_spot.toFixed(1).replace('.', ',') + '× cena</small></td>' +
+      '<td class="tekst-kol" data-l="Uwagi"><small>Przed spadkiem do ~43 tys. $: ' + escapeHtml(a.predates_drop) + '. ' + escapeHtml(a.note) + '</small></td>' +
+      '<td data-l="Źródło">' + link(a.url, host(a.url) + ' ↗') + (a.alt_url ? '<br>' + link(a.alt_url, host(a.alt_url) + ' ↗') : '') + '</td></tr>').join('');
+    // odniesienia
+    const PM = M.polymarket, KS = M.kalshi;
+    $('tab-ref').innerHTML = H.map((h) => {
+      const o = h.ref_options, ca = h.ref_cycle && h.ref_cycle.halving_aligned, pl = h.ref_power_law;
+      const opt = o ? usdK(o.q['0.25']) + ' – ' + usdK(o.q['0.75']) + '<small>zmienność ATM ok. ' + Math.round(o.atm_iv * 100) + '%</small>' : '<span style="color:var(--tekst-slaby)">brak opcji na ten horyzont</span>';
+      let rynek = '<span style="color:var(--tekst-slaby)">–</span>';
+      if (h.id === '1M' && h.ref_kalshi) {
+        const k = h.ref_kalshi.q;
+        rynek = 'Kalshi (1.01.2027): mediana ' + usdK(k['0.5']) + ', 25–75%: ' + usdK(k['0.25']) + '–' + usdK(k['0.75']) + ', 10%: ' + usdK(k['0.1']) + '<small>Polymarket: ' + pct(PM.touch_2026.low_35k) + ' szans na dotknięcie 35 tys. $ do końca 2026 (model: ' + pct(PM.model_touch_2026.low_35k) + ')</small>';
+      } else if (h.id === '3M') rynek = 'Polymarket: ' + pct(PM.hit_150k['by_2027-03-31']) + ' szans na dotknięcie 150 tys. $ do 31.03.2027<small>mała płynność</small>';
+      else if (h.id === '6M') rynek = 'Polymarket: ' + pct(PM.hit_150k['by_2027-06-30']) + ' szans na dotknięcie 150 tys. $ do 30.06.2027<small>mała płynność</small>';
+      else if (h.id === '1Y') rynek = 'Polymarket: ' + pct(PM.hit_150k['by_2027-12-31']) + ' szans na dotknięcie 150 tys. $ do 31.12.2027<small>mała płynność; model: ' + pct(PM.model_hit_150k['by_2027-12-31']) + '</small>';
+      const fh = h.model.q_fullhist;
+      const cyc = ca ? '×' + ca.min_ratio.toFixed(1).replace('.', ',') + ' – ×' + ca.max_ratio.toFixed(1).replace('.', ',') + '<small>→ ' + usdK(ca.price_min) + ' – ' + usdK(ca.price_max) + '</small>' : '–';
+      return '<tr><td data-l="Horyzont"><b>' + escapeHtml(h.label) + '</b></td><td class="n" data-l="Opcje Deribit">' + opt + '</td><td class="n" data-l="Rynek predykcji" style="white-space:normal">' + rynek + '</td>' +
+        '<td class="n" data-l="Model: cała historia">' + usdK(fh['0.1']) + ' – ' + usdK(fh['0.9']) + '<small>mediana ' + usdK(fh['0.5']) + '</small></td>' +
+        '<td class="n" data-l="Analogi cykli">' + cyc + '</td>' +
+        '<td class="n" data-l="Power law">' + usdK(pl.fair) + '<small>pasmo 10–90%: ' + usdK(pl.q10) + '–' + usdK(pl.q90) + '</small></td></tr>';
+    }).join('');
+    rysujMetody();
+  }
+  function rysujMetody() {
+    const M = fc.meta, mo = M.model, v = mo.vol_annualized, bt = mo.backtest['4y'];
+    const wiersze = ['1M', '3M', '6M', '1Y', '2Y', '3Y'].map((k) => '<tr><td>' + k + '</td><td>' + bt[k].n + '</td><td>' + pct(bt[k].cov50) + '</td><td>' + pct(bt[k].cov80) + '</td><td>' + bt[k].std.toFixed(2).replace('.', ',') + '</td></tr>').join('');
+    const alt = Object.entries(mo.alt_models_rejected).map(([k, t]) => '<li><b>' + escapeHtml(k) + ':</b> ' + escapeHtml(t) + '</li>').join('');
+    const PL = M.power_law, CY = M.cycle_analogue, OP = M.options;
+    const kontekst = fc.context.map((c) => '<li><b>' + escapeHtml(c.who) + '</b> (' + dataPl(ms(c.date)) + '): ' + escapeHtml(c.text) + ' ' + link(c.url, host(c.url) + ' ↗') + (c.alt_url ? ' ' + link(c.alt_url, host(c.alt_url) + ' ↗') : '') + '</li>').join('');
+    const onchain = fc.onchain.map((c) => '<li><b>' + escapeHtml(c.name) + ':</b> ' + escapeHtml(c.text) + ' (' + dataPl(ms(c.date)) + ') ' + link(c.url, host(c.url) + ' ↗') + '</li>').join('');
+    const odrz = fc.dropped.map((c) => '<li><b>' + escapeHtml(c.who) + ':</b> ' + escapeHtml(c.why) + (c.url ? ' ' + link(c.url, host(c.url) + ' ↗') : '') + '</li>').join('');
+    const nied = fc.unreachable.map((c) => '<li>' + escapeHtml(c) + '</li>').join('');
+    $('prog-metody').innerHTML =
+      '<h3>Metodologia i źródła prognoz</h3>' +
+      '<details open><summary>1. Model statystyczny (podstawa scenariuszy)</summary><ul>' +
+      '<li><b>' + escapeHtml(mo.name) + '</b>: ' + nfInt.format(mo.paths) + ' ścieżek, średni blok ' + mo.mean_block_days + ' dni (zachowuje grupowanie zmienności), okno: ' + escapeHtml(mo.window) + ', dryf: ' + escapeHtml(mo.drift) + '. Zmienność roczna: 4 lata ' + Math.round(v['4y'] * 100) + '%, 1 rok ' + Math.round(v['1y'] * 100) + '%, 90 dni ' + Math.round(v['90d'] * 100) + '%, 30 dni ' + Math.round(v['30d'] * 100) + '%, od 2012 r. ' + Math.round(v['full_2012+'] * 100) + '%.</li>' +
+      '<li><b>Dlaczego 4 lata:</b> ' + escapeHtml(mo.why_4y) + ' Wariant z całej historii jest w tabeli odniesień.</li>' +
+      '<li><b>Dlaczego dryf 0:</b> nie zakładamy ani średniego wzrostu, ani spadku – mediana modelu to cena dzisiejsza. Wzrost, który BTC historycznie notował, jest w przedziałach (prawy ogon), ale nie w „bazie”.</li>' +
+      '<li><b>Ograniczenie:</b> ' + escapeHtml(mo.caveat) + '</li></ul>' +
+      '<div class="tabela"><table><thead><tr><th>Horyzont</th><th>Liczba testów</th><th>Trafienia w przedział 50%</th><th>Trafienia w przedział 80%</th><th>Odch. std. znormalizowanych wyników (ideał 1,0)</th></tr></thead><tbody>' + wiersze + '</tbody></table></div>' +
+      '<p class="male">Backtest (uproszczony, lognormalny, z tą samą zmiennością z ostatnich 4 lat i dryfem 0): co 5 dni od 2016 r. liczono przedział z danych dostępnych wtedy i sprawdzano, czy realna cena po horyzoncie się w nim zmieściła. Idealny wynik: 50% i 80%. Testy nakładają się na siebie, a dla 2–3 lat obejmują tylko 1–2 cykle, więc kalibracja na tych horyzontach jest słabo potwierdzona. Dodatkowo przy modelu bootstrap (kroki co 30 dni od 2016 r.) przedział 80% trafiał w 87% / 80% / 76% / 74% przypadków dla 1M / 3M / 6M / 1Y.</p>' +
+      '<ul>' + alt + '</ul></details>' +
+      '<details><summary>2. Scenariusze, prawdopodobieństwa i pewność</summary><ul><li>' + escapeHtml(M.rule_scenarios) + '</li><li>' + escapeHtml(M.confidence_rule) + '</li><li>Prawdopodobieństwa w tabeli (np. P(wyżej niż dziś)) pochodzą z modelu, a nie z opinii; „szansa wg modelu” przy celach analityków to P(cena ≥ cel) na najbliższym horyzoncie.</li></ul></details>' +
+      '<details><summary>3. Punkty odniesienia</summary><ul>' +
+      '<li><b>Opcje Deribit:</b> ' + escapeHtml(OP.method) + ' Dane: indeks ' + usd(OP.index_price) + ', DVOL ' + nf1.format(OP.dvol_close_latest) + ' (tydzień temu ' + nf1.format(OP.dvol_close_7d_ago) + ').</li>' +
+      '<li><b>Kalshi</b> – ' + escapeHtml(M.kalshi.what) + ' (zdarzenie ' + escapeHtml(M.kalshi.event) + ', publiczne API Kalshi, środek spreadu bid/ask; suma prawdopodobieństw przedziałów ' + M.kalshi.prob_sum_raw.toFixed(3).replace('.', ',') + ' – znormalizowano do 1). <b>Polymarket</b> – ' + link(M.polymarket.url_touch, 'dotknięcie progów do końca 2026') + ', ' + link(M.polymarket.url_150k, '150 tys. $') + '. Rynki predykcji mają premię za „loteryjne” ogony i bywają mało płynne.</li>' +
+      '<li><b>Power law</b> (log10 ceny vs log10 dni od 3.01.2009, dopasowanie od ' + dataPl(ms(PL.fit_start)) + '): nachylenie ' + PL.slope.toFixed(2).replace('.', ',') + ', odch. std. reszt ' + PL.resid_std_log10.toFixed(2).replace('.', ',') + ' (log10). Dziś cena leży na ok. ' + pct(PL.pct_resid_now) + ' percentylu reszt. ' + escapeHtml(PL.note) + ' To wzór dopasowany do przeszłości (in-sample) – nie bierzemy go za podstawę.</li>' +
+      '<li><b>Analogi cykli po halvingu:</b> dziś mija ' + CY.days_since_halving + ' dni od halvingu (kwiecień 2024) i ' + CY.days_since_peak + ' dni od szczytu zamknięcia. Dla trzech poprzednich cykli (' + CY.halving_aligned.map((c) => dataPl(ms(c.aligned_date))).join(', ') + ' – odpowiadające dni po halvingu) policzono, o ile wzrosła cena po 1M…3Y. ' + escapeHtml(CY.note) + '</li>' +
+      '<li><b>Stock-to-flow (PlanB):</b> model S2F wskazywał cenę modelową ok. 1,62 mln $ wobec ok. 59,8 tys. $ w listopadzie (wg TokenPost) – uchodzi za obalony, więc <b>nie jest używany</b> w prognozach. PlanB nie podaje obecnie celu liczbowego (opis w sekcji 4).</li></ul></details>' +
+      '<details><summary>4. Analitycy – źródła i kontekst rynkowy</summary><ul>' + kontekst + '</ul><p class="male">Kontekst on-chain:</p><ul>' + onchain + '</ul></details>' +
+      '<details><summary>5. Pominięte źródła i niedostępne linki</summary><ul>' + odrz + '</ul><p class="male">Linki, które mogą nie otworzyć się automatycznie:</p><ul>' + nied + '</ul></details>';
+  }
+
   // ---------- statystyki ----------
   function statystyki() {
     const ost = ceny[ceny.length - 1];
@@ -154,6 +357,7 @@
     const zbiory = [ceny];
     if ($('pok-wma').checked) zbiory.push(wma);
     if ($('pok-rp').checked) zbiory.push(rp);
+    for (const t of fcTablice()) zbiory.push(t);
     for (const arr of zbiory) {
       let i = Math.max(0, szukaj(arr, mn));
       for (; i < arr.length && arr[i].x <= mx; i++) { const v = arr[i].y; if (v == null) continue; if (v < lo) lo = v; if (v > hi) hi = v; }
@@ -194,7 +398,25 @@
     let best = null, bd = 14 * 14;
     m0.data.forEach((el, i) => { const dx = el.x - pos.x, dy = el.y - pos.y, d = dx * dx + dy * dy; if (d < bd) { bd = d; best = { element: el, datasetIndex: 0, index: i }; } });
     if (best) return [best];
+    if (fc && progOn) {
+      let bf = null, bfd = 14 * 14;
+      c.data.datasets.forEach((d, di) => {
+        if (d.fc !== 'analyst' && d.fc !== 'scen') return;
+        c.getDatasetMeta(di).data.forEach((el, i) => {
+          if (d.fc === 'scen' && i === 0) return;
+          const dx = el.x - pos.x, dy = el.y - pos.y, dd = dx * dx + dy * dy; if (dd < bfd) { bfd = dd; bf = { element: el, datasetIndex: di, index: i }; }
+        });
+      });
+      if (bf) return [bf];
+    }
     const xv = c.scales.x.getValueForPixel(pos.x);
+    if (fc && progOn && xv > ceny[ceny.length - 1].x) {
+      const mi = c.data.datasets.findIndex((d) => d.fc === 'med');
+      const mm = c.getDatasetMeta(mi); const dd = c.data.datasets[mi].data;
+      let bi = 0, bd2 = Infinity;
+      dd.forEach((p, i) => { const d2 = Math.abs(p.x - xv); if (d2 < bd2) { bd2 = d2; bi = i; } });
+      return mm.data[bi] ? [{ element: mm.data[bi], datasetIndex: mi, index: bi }] : [];
+    }
     const i = szukaj(ceny, xv);
     if (i < 0) return [];
     const m1 = c.getDatasetMeta(1);
@@ -223,7 +445,7 @@
           { type: 'line', label: 'BTC/USD', data: ceny, parsing: false, normalized: true, borderColor: '#f7931a', borderWidth: 1.6, pointRadius: 0, pointHoverRadius: 4, pointHoverBackgroundColor: '#f7931a', order: 2 },
           { type: 'line', label: '200WMA', data: wma, parsing: false, normalized: true, borderColor: '#8fc1ff', borderWidth: 1.6, pointRadius: 0, pointHitRadius: 0, order: 3, hidden: !$('pok-wma').checked },
           { type: 'line', label: 'Realized price', data: rp, parsing: false, normalized: true, borderColor: '#c79bff', borderDash: [5, 4], borderWidth: 1.4, pointRadius: 0, pointHitRadius: 0, order: 4, hidden: !$('pok-rp').checked, spanGaps: true }
-        ]
+        ].concat(fc ? fcDatasets() : [])
       },
       options: {
         responsive: true, maintainAspectRatio: false, animation: false,
@@ -231,7 +453,7 @@
         layout: { padding: { right: 6 } },
         scales: {
           x: {
-            type: 'time', min: minX, max: maxX,
+            type: 'time', min: minX, max: fc ? fcKoniec() : maxX,
             time: { tooltipFormat: 'dd.MM.yyyy', displayFormats: { day: 'dd.MM', week: 'dd.MM', month: 'MM.yyyy', quarter: 'MM.yyyy', year: 'yyyy' } },
             ticks: { color: kTekst, maxRotation: 0, autoSkip: true, autoSkipPadding: 18 },
             grid: { color: kSiatka }
@@ -264,10 +486,12 @@
               title: (items) => {
                 if (!items.length) return '';
                 const it = items[0];
+                if (it.dataset.fc) return fcTooltipTytul(it);
                 if (it.datasetIndex === 0) { const e = zdarzenieZ(it); return dataPl(e.x) + ' · ' + e.title; }
                 return dataPl(it.raw.x);
               },
               label: (it) => {
+                if (it.dataset.fc) return fcTooltipLinie(it);
                 if (it.datasetIndex === 0) {
                   const e = zdarzenieZ(it);
                   const lines = ['Kategoria: ' + KAT[e.category].n, 'Cena (zamknięcie): ' + usd(e.price)];
@@ -284,11 +508,11 @@
                 if ($('pok-rp').checked) { const r = wartWDniu(rp, it.raw.x); if (r) lines.push('Realized price: ' + usd(r)); }
                 return lines;
               },
-              labelTextColor: (it) => (it.datasetIndex === 0 ? '#c3ced9' : '#e4e9ef')
+              labelTextColor: (it) => (it.dataset.fc ? '#ffe9b0' : it.datasetIndex === 0 ? '#c3ced9' : '#e4e9ef')
             }
           },
           zoom: {
-            limits: { x: { min: minX, max: maxX, minRange: 14 * DZIEN } },
+            limits: { x: { min: minX, max: fc ? fcKoniec() : maxX, minRange: 14 * DZIEN } },
             pan: { enabled: true, mode: 'x', onPanComplete: () => { odznaczZakres(); dopasujY(); } },
             zoom: { wheel: { enabled: true, speed: 0.12 }, pinch: { enabled: true }, mode: 'x', onZoomComplete: () => { odznaczZakres(); dopasujY(); } }
           }
@@ -296,15 +520,18 @@
         onHover: (evt, els) => {
           const el = els.find((x) => x.datasetIndex === 0);
           const id = el ? chart.data.datasets[0].data[el.index].id : null;
-          evt.native && (evt.native.target.style.cursor = el ? 'pointer' : 'default');
+          const afh = els.some((x) => chart.data.datasets[x.datasetIndex].fc === 'analyst');
+          evt.native && (evt.native.target.style.cursor = (el || afh) ? 'pointer' : 'default');
           if (id !== najechanyId) { najechanyId = id; podswietlListe(id, id != null); chart.update('none'); }
         },
         onClick: (evt, els) => {
+          const af = els.find((x) => chart.data.datasets[x.datasetIndex].fc === 'analyst');
+          if (af) { const a = fc.analysts[chart.data.datasets[af.datasetIndex].data[af.index].a]; window.open(a.url, '_blank', 'noopener'); return; }
           const el = els.find((x) => x.datasetIndex === 0);
           if (el) ustawAktywny(chart.data.datasets[0].data[el.index].id, true);
         }
       },
-      plugins: [pionowe]
+      plugins: [pionowe, pluginProgn]
     });
     dopasujY();
   }
@@ -314,7 +541,7 @@
     $('cykl').classList.remove('wybrany');
   }
   function ustawZakres(min, max) {
-    const minX = ceny[0].x, maxX = ceny[ceny.length - 1].x;
+    const minX = ceny[0].x, maxX = fcKoniec();
     min = Math.max(minX, min); max = Math.min(maxX, max);
     chart.zoomScale('x', { min, max }, 'none');
     dopasujY();
@@ -359,7 +586,8 @@
       const b = ev.target.closest('button'); if (!b) return;
       odznaczZakres(); b.setAttribute('aria-pressed', 'true'); $('cykl').value = '';
       const maxX = ceny[ceny.length - 1].x;
-      if (b.dataset.v === 'all') { chart.resetZoom('none'); dopasujY(); }
+      if (b.dataset.v === 'all') ustawZakres(ceny[0].x, fcKoniec());
+      else if (b.dataset.v === 'prog') { if (!progOn) fcZaznaczProgn(true); ustawZakres(maxX - 400 * DZIEN, fcKoniec()); }
       else ustawZakres(maxX - Number(b.dataset.v) * 365.25 * DZIEN, maxX);
     });
     $('cykl').addEventListener('change', () => {
@@ -370,8 +598,9 @@
     });
     $('reset').addEventListener('click', () => {
       odznaczZakres(); $('zakres').querySelector('[data-v="all"]').setAttribute('aria-pressed', 'true'); $('cykl').value = '';
-      chart.resetZoom('none'); dopasujY();
+      ustawZakres(ceny[0].x, fcKoniec());
     });
+    $('pok-prog').addEventListener('change', () => fcZaznaczProgn($('pok-prog').checked));
     $('pok-wma').addEventListener('change', () => { chart.data.datasets[2].hidden = !$('pok-wma').checked; dopasujY(); });
     $('pok-rp').addEventListener('change', () => { chart.data.datasets[3].hidden = !$('pok-rp').checked; dopasujY(); });
     $('kierunek').addEventListener('click', (ev) => {
@@ -471,7 +700,7 @@
     } catch (e) { /* ignoruj */ }
     liveInfo = info;
     const maxX = ceny[ceny.length - 1].x;
-    chart.options.plugins.zoom.limits.x.max = maxX;
+    chart.options.plugins.zoom.limits.x.max = fcKoniec();
     chart.data.datasets[1].data = ceny;
     chart.update('none');
     statystyki(); status();
@@ -479,7 +708,8 @@
 
   async function start() {
     try {
-      const [d, ev] = await Promise.all([pobierzJson('data/btc-daily.json', 15000), pobierzJson('data/btc-events.json', 15000)]);
+      const [d, ev, fcd] = await Promise.all([pobierzJson('data/btc-daily.json', 15000), pobierzJson('data/btc-events.json', 15000), pobierzJson('data/btc-forecasts.json', 15000).catch(() => null)]);
+      fc = fcd && fcd.horizons && fcd.fan ? fcd : null;
       meta = d.meta; metaEv = ev.meta;
       const t0 = ms(d.start);
       ceny = d.d.map((o, i) => ({ x: t0 + o * DZIEN, y: d.c[i] }));
@@ -493,6 +723,7 @@
     }
     if (typeof Chart === 'undefined') { $('status').textContent = 'Nie udało się wczytać biblioteki wykresów (CDN).'; return; }
     cykle(); stworzWykres(); sterowanie(); rysujListe(); statystyki(); tabelaZrodel(); status();
+    if (fc) { rysujPrognozy(); ustawZakres(ceny[0].x, fcKoniec()); }
     odswiezLive();
     setInterval(odswiezLive, 5 * 60 * 1000);
   }
