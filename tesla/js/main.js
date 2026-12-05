@@ -1,39 +1,40 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
-import { createMaterials, applyPaint, FINISHES, COLORS, WHEEL_COLORS } from './materials.js';
-import { analyzeBody, buildSpoiler, buildSplitter, buildSkirts, buildDiffuser, STYLES, KIT_FINISHES } from './kit.js';
+import { createMaterials, FINISHES, WHEEL_COLORS } from './materials.js';
+import { analyzeBody, buildSpoiler, buildSplitter, buildSkirts, buildDiffuser } from './kit.js';
+import { FACTORY, FACTORY_SOURCES, SOLIDS, WRAPS, KITS, migrate, findColor } from './catalog.js';
+import { enableFlip, applyLook, setFlip, renderSwatch } from './paint.js';
+import { makeStudioEnv } from './env.js';
 
 // ------------------------------------------------------------------ stan
 const STORAGE_KEY = 'm3h-configurator-v1';
 const DEFAULT = {
-  color: 'white', custom: '#eeeeec', finish: 'gloss',
-  wheel: 'warp', wheelColor: 'graphite', wheelCustom: '#888888', caliper: '#c8102e',
-  splitter: { on: false, style: 'maxton', mat: 'gloss' },
-  skirts:   { on: false, style: 'maxton', mat: 'gloss' },
-  diffuser: { on: false, style: 'maxton', mat: 'gloss' },
-  spoiler:  { on: true, type: 'stock', mat: 'carbon' },   // Performance: seryjny karbonowy spoiler
-  mirrorsCarbon: false,
+  color: 'f_pearl', custom: '#eeeeec', finish: 'gloss',
+  wheelColor: 'graphite', wheelCustom: '#888888',
+  kit: 'factory',   // Performance: seryjny karbonowy spoiler
   lower: 0,
 };
 const clone = (o) => JSON.parse(JSON.stringify(o));
 function merge(base, extra) {
   const out = clone(base);
-  for (const k of Object.keys(extra || {})) {
-    if (extra[k] && typeof extra[k] === 'object' && !Array.isArray(extra[k]) && out[k] && typeof out[k] === 'object') out[k] = { ...out[k], ...extra[k] };
-    else if (k in out) out[k] = extra[k];
-  }
+  extra = migrate(extra);
+  for (const k of Object.keys(extra || {})) { if (k in out) out[k] = extra[k]; }
+  if (!findColor(out.color)) out.color = DEFAULT.color;
+  if (!KITS[out.kit]) out.kit = DEFAULT.kit;
+  if (!FINISHES[out.finish]) out.finish = DEFAULT.finish;
+  if (out.wheelColor !== 'custom' && !WHEEL_COLORS.find((c) => c.id === out.wheelColor)) out.wheelColor = DEFAULT.wheelColor;
   return out;
 }
 const PRESETS = {
   'Seryjny Performance': {},
-  'Stealth': { color: 'black', finish: 'satin', wheel: 'forged5', wheelColor: 'matt', splitter: { on: true, style: 'maxton', mat: 'gloss' }, skirts: { on: true, style: 'maxton', mat: 'gloss' }, diffuser: { on: true, style: 'maxton', mat: 'gloss' }, spoiler: { on: true, type: 'stock', mat: 'gloss' }, lower: 20 },
-  'Track': { color: 'nardo', finish: 'gloss', wheel: 'turbine', wheelColor: 'black', splitter: { on: true, style: 'up', mat: 'carbon' }, skirts: { on: true, style: 'up', mat: 'carbon' }, diffuser: { on: true, style: 'up', mat: 'carbon' }, spoiler: { on: true, type: 'wing', mat: 'carbon' }, mirrorsCarbon: true, lower: 35 },
-  'Clean': { color: 'white', finish: 'gloss', wheel: 'warp', wheelColor: 'silver', splitter: { on: true, style: 'adro', mat: 'body' }, spoiler: { on: true, type: 'stock', mat: 'carbon' }, lower: 15 },
-  'Show': { color: 'blue', finish: 'metallic', wheel: 'mesh', wheelColor: 'bronze', splitter: { on: true, style: 'adro', mat: 'carbon' }, skirts: { on: true, style: 'adro', mat: 'carbon' }, diffuser: { on: true, style: 'adro', mat: 'carbon' }, spoiler: { on: true, type: 'ducktail', mat: 'body' }, mirrorsCarbon: true, lower: 25 },
-  'Chrom': { color: 'custom', custom: '#c9ced6', finish: 'chrome', wheel: 'forged5', wheelColor: 'black', splitter: { on: true, style: 'maxton', mat: 'gloss' }, skirts: { on: true, style: 'maxton', mat: 'gloss' }, spoiler: { on: true, type: 'stock', mat: 'gloss' }, lower: 20 },
+  'Stealth': { color: 'f_black', wheelColor: 'matt', kit: 'maxton', lower: 20 },
+  'Track': { color: 'f_grey', wheelColor: 'black', kit: 'unplugged', lower: 35 },
+  'Clean': { color: 'f_pearl', wheelColor: 'silver', kit: 'body', lower: 15 },
+  'Show': { color: 'w_deepspace', wheelColor: 'bronze', kit: 'adro', lower: 25 },
+  'Flip': { color: 'w_thunder', wheelColor: 'black', kit: 'carbon', lower: 25 },
+  'Chrom': { color: 'custom', custom: '#c9ced6', finish: 'chrome', wheelColor: 'black', kit: 'maxton', lower: 20 },
 };
 
 let state = loadState();
@@ -68,14 +69,14 @@ try {
 renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.0;
+renderer.toneMappingExposure = 1.05;
 renderer.setClearColor(0x000000, 0);
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
 const scene = new THREE.Scene();
 const pmrem = new THREE.PMREMGenerator(renderer);
-scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.035).texture;
+scene.environment = makeStudioEnv(renderer);
 scene.environmentIntensity = 1.0;
 
 const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 100);
@@ -88,13 +89,14 @@ controls.target.set(0, 0.62, 0);
 camera.position.set(5.4, 1.55, 5.2);
 controls.autoRotateSpeed = 1.2;
 
-const key = new THREE.DirectionalLight(0xffffff, 1.5); key.position.set(3, 8, 4);
+const key = new THREE.DirectionalLight(0xffffff, 2.2); key.position.set(3.5, 8, 4.5);
 key.castShadow = true; key.shadow.mapSize.set(2048, 2048);
 Object.assign(key.shadow.camera, { left: -3.4, right: 3.4, top: 3.4, bottom: -3.4, near: 1, far: 20 });
 key.shadow.bias = -0.0004; key.shadow.normalBias = 0.02; key.shadow.radius = 4;
 scene.add(key);
-const rim = new THREE.DirectionalLight(0x9db8ff, 0.8); rim.position.set(-6, 3, -4); scene.add(rim);
-const fill = new THREE.DirectionalLight(0xffe9d6, 0.45); fill.position.set(-4, 2, 6); scene.add(fill);
+const rim = new THREE.DirectionalLight(0xb4cbff, 1.9); rim.position.set(-6, 3.2, -4.5); scene.add(rim);   // kontra z tyłu (chłodna)
+const rim2 = new THREE.DirectionalLight(0xffe2c4, 1.3); rim2.position.set(6, 2.6, -5.5); scene.add(rim2); // kontra z przeciwnej strony (ciepła)
+const fill = new THREE.DirectionalLight(0xfff0e0, 0.9); fill.position.set(-5, 2.2, 6.5); scene.add(fill);
 
 // podłoga + cień kontaktowy + cień z mapy cieni
 function radialTexture(stops, size = 256) {
@@ -106,9 +108,9 @@ function radialTexture(stops, size = 256) {
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
 }
 const floor = new THREE.Mesh(new THREE.CircleGeometry(16, 64).rotateX(-Math.PI / 2),
-  new THREE.MeshStandardMaterial({ color: 0x1b1f27, roughness: 0.75, metalness: 0.0, transparent: true, alphaMap: radialTexture([[0, '#fff'], [0.45, '#bbb'], [1, '#000']]), envMapIntensity: 0.25 }));
+  new THREE.MeshStandardMaterial({ color: 0x3a4252, roughness: 0.45, metalness: 0.0, transparent: true, alphaMap: radialTexture([[0, '#fff'], [0.5, '#c8c8c8'], [1, '#000']]), envMapIntensity: 0.4 }));
 floor.position.y = -0.002; scene.add(floor);
-const shadowCatcher = new THREE.Mesh(new THREE.PlaneGeometry(12, 12).rotateX(-Math.PI / 2), new THREE.ShadowMaterial({ opacity: 0.45 }));
+const shadowCatcher = new THREE.Mesh(new THREE.PlaneGeometry(12, 12).rotateX(-Math.PI / 2), new THREE.ShadowMaterial({ opacity: 0.5 }));
 shadowCatcher.receiveShadow = true; shadowCatcher.position.y = 0.0; scene.add(shadowCatcher);
 const blob = new THREE.Mesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2),
   new THREE.MeshBasicMaterial({ map: radialTexture([[0, 'rgba(0,0,0,0.85)'], [0.5, 'rgba(0,0,0,0.5)'], [1, 'rgba(0,0,0,0)']]), transparent: true, depthWrite: false }));
@@ -117,6 +119,7 @@ blob.scale.set(5.4, 1, 2.6); blob.position.y = 0.001; scene.add(blob);
 // ------------------------------------------------------------------ materiały
 const mats = createMaterials();
 mats.paint.side = THREE.DoubleSide;
+enableFlip(mats.paint); enableFlip(mats.bodyKit);
 mats.carbonMirror = mats.carbon.clone();
 mats.carbonMirror.map = mats.carbon.map.clone(); mats.carbonMirror.map.repeat.set(1, 1); mats.carbonMirror.map.needsUpdate = true;
 
@@ -254,7 +257,7 @@ loader.load(MODEL_URL, onModel, (ev) => {
   loadingEl.textContent = 'Nie udało się wczytać modelu 3D. Odśwież stronę.';
 });
 
-// ------------------------------------------------------------------ body kit
+// ------------------------------------------------------------------ body kit (pakiety)
 const kit = {};
 function disposeObj(o) {
   o.traverse((c) => { if (c.geometry) c.geometry.dispose(); });
@@ -264,29 +267,44 @@ function kitMat(id) { return id === 'carbon' ? mats.carbon : id === 'matt' ? mat
 function rebuildPart(name) {
   if (!A) return;
   if (kit[name]) { disposeObj(kit[name]); kit[name] = null; }
-  const s = state[name];
-  if (!s.on) return;
+  const cfg = (KITS[state.kit] || KITS.none).parts[name];
+  if (!cfg) return;
   let g;
-  if (name === 'splitter') g = buildSplitter(s.style, kitMat(s.mat), A);
-  if (name === 'skirts') g = buildSkirts(s.style, kitMat(s.mat), A);
-  if (name === 'diffuser') g = buildDiffuser(s.style, kitMat(s.mat), A);
-  if (name === 'spoiler') g = buildSpoiler(s.type, kitMat(s.mat), A);
+  if (name === 'splitter') g = buildSplitter(cfg.style, kitMat(cfg.mat), A);
+  if (name === 'skirts') g = buildSkirts(cfg.style, kitMat(cfg.mat), A);
+  if (name === 'diffuser') g = buildDiffuser(cfg.style, kitMat(cfg.mat), A);
+  if (name === 'spoiler') g = buildSpoiler(cfg.type, kitMat(cfg.mat), A);
   kit[name] = g; kitGroup.add(g);
 }
 
-function paintHex() { return state.color === 'custom' ? state.custom : (COLORS.find((c) => c.id === state.color) || COLORS[0]).hex; }
+function paintInfo() { return findColor(state.color) || findColor(DEFAULT.color); }
 function applyMaterials() {
-  const hex = paintHex();
-  applyPaint(mats.paint, hex, state.finish);
-  applyPaint(mats.bodyKit, hex, state.finish);
-  const wc = WHEEL_COLORS.find((c) => c.id === state.wheelColor) || WHEEL_COLORS[0];
+  const c = paintInfo();
+  let hex = '#eeeeec';
+  if (c.kind === 'wrap') {
+    setFlip(c.mode === 'rainbow' ? 2 : 1, c.colors);
+    hex = c.colors[0];
+    applyLook(mats.paint, '#ffffff', c.look); applyLook(mats.bodyKit, '#ffffff', c.look);
+  } else {
+    setFlip(0);
+    if (c.kind === 'factory') { hex = c.hex; applyLook(mats.paint, hex, c.look); applyLook(mats.bodyKit, hex, c.look); }
+    else {
+      hex = c.kind === 'custom' ? state.custom : c.hex;
+      const f = FINISHES[state.finish] || FINISHES.gloss;
+      const col = new THREE.Color(hex); if (state.finish === 'chrome') col.lerp(new THREE.Color('#ffffff'), 0.55);
+      const look = { metalness: f.metalness, roughness: f.roughness, clearcoat: f.clearcoat, clearcoatRoughness: f.clearcoatRoughness, env: f.env };
+      applyLook(mats.paint, '#' + col.getHexString(), look); applyLook(mats.bodyKit, '#' + col.getHexString(), look);
+    }
+  }
+  const wc = WHEEL_COLORS.find((x) => x.id === state.wheelColor) || WHEEL_COLORS[0];
   let whex = wc.id === 'body' ? hex : wc.hex;
   if (state.wheelColor === 'custom') whex = state.wheelCustom;
   mats.wheel.color.set(whex);
   mats.wheel.metalness = wc.id === 'body' ? mats.paint.metalness : wc.metal;
   mats.wheel.roughness = wc.id === 'body' ? mats.paint.roughness : wc.rough;
   if (state.wheelColor === 'custom') { mats.wheel.metalness = 0.85; mats.wheel.roughness = 0.28; }
-  mirrorMeshes.forEach((h) => { h.material = state.mirrorsCarbon ? mats.carbonMirror : mats.paint; });
+  const carbonMirrors = (KITS[state.kit] || KITS.none).mirrors;
+  mirrorMeshes.forEach((h) => { h.material = carbonMirrors ? mats.carbonMirror : mats.paint; });
   bodyGroup.position.y = -state.lower / 1000;
 }
 
@@ -299,11 +317,12 @@ function applyAll() {
 const panel = document.getElementById('panel');
 const $ = (html) => { const t = document.createElement('template'); t.innerHTML = html.trim(); return t.content.firstElementChild; };
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-const optionList = (obj, cur) => Object.entries(obj).map(([k, v]) => `<option value="${k}" ${k === cur ? 'selected' : ''}>${esc(v)}</option>`).join('');
+const grad = (cols) => `linear-gradient(135deg, ${cols[0]} 0%, ${cols[1]} 50%, ${cols[2]} 100%)`;
+
 function buildUI() {
   panel.innerHTML = '';
   // presety
-  const pre = $(`<details class="sec" open><summary>Gotowe stylizacje</summary><div class="body"><div class="chips" id="presets"></div><p class="fine">Presety nadpisują całą konfigurację. Możesz je dalej zmieniać.</p></div></details>`);
+  const pre = $(`<details class="sec" open><summary>Gotowe stylizacje</summary><div class="body"><div class="chips" id="presets"></div><p class="fine">Presety ustawiają kolor, pakiet body kitu, felgi i obniżenie naraz. Możesz je dalej zmieniać.</p></div></details>`);
   const pc = pre.querySelector('#presets');
   Object.keys(PRESETS).forEach((name) => {
     const b = $(`<button class="chip" type="button">${esc(name)}</button>`);
@@ -312,15 +331,29 @@ function buildUI() {
   });
   panel.appendChild(pre);
 
-  // kolor folii
-  const col = $(`<details class="sec" open><summary>Kolor folii / lakieru</summary><div class="body">
+  // kolory fabryczne
+  const fac = $(`<details class="sec" open><summary>Kolory fabryczne</summary><div class="body">
+    <div class="swatches" id="f-swatches"></div>
+    <p class="fine" id="f-note"></p>
+    <p class="fine">Barwy i wykończenie (multi-coat, metalik) są przybliżone — to emulacja na ekranie, nie próbka lakieru. <a href="#fabryczne">Źródła i dostępność ↓</a></p>
+  </div></details>`);
+  const fs = fac.querySelector('#f-swatches');
+  FACTORY.forEach((c) => {
+    const b = $(`<button class="sw" type="button" data-id="${c.id}" title="${esc(c.label)} — ${esc(c.pl)}"><i style="background:${c.hex}"></i><span>${esc(c.label)}${c.usOnly ? ' (USA)' : ''}</span></button>`);
+    b.onclick = () => { state.color = c.id; commit(); };
+    fs.appendChild(b);
+  });
+  panel.appendChild(fac);
+
+  // folie jednolite
+  const col = $(`<details class="sec" open><summary>Folie jednolite</summary><div class="body">
     <div class="swatches" id="swatches"></div>
     <label class="custom"><input type="color" id="custom-color" value="${state.custom}"> Własny kolor</label>
     <div><span class="lbl">Wykończenie</span><div class="chips" id="finishes"></div></div>
-    <p class="fine">Połysk, mat, satyna, metalik i chrom to różne parametry materiału PBR (chropowatość, metaliczność, lakier).</p>
+    <p class="fine" id="finish-note">Połysk, mat, satyna, metalik i chrom dotyczą folii jednolitych (parametry PBR: chropowatość, metaliczność, lakier).</p>
   </div></details>`);
   const sw = col.querySelector('#swatches');
-  COLORS.forEach((c) => {
+  SOLIDS.forEach((c) => {
     const b = $(`<button class="sw" type="button" data-id="${c.id}" title="${c.label}"><i style="background:${c.hex}"></i><span>${c.label}</span></button>`);
     b.onclick = () => { state.color = c.id; commit(); };
     sw.appendChild(b);
@@ -329,30 +362,33 @@ function buildUI() {
   const fin = col.querySelector('#finishes');
   Object.entries(FINISHES).forEach(([id, f]) => {
     const b = $(`<button class="chip" type="button" data-id="${id}">${f.label}</button>`);
-    b.onclick = () => { state.finish = id; commit(); };
+    b.onclick = () => { state.finish = id; if (!['solid', 'custom'].includes(paintInfo().kind)) state.color = 'white'; commit(); };
     fin.appendChild(b);
   });
   panel.appendChild(col);
 
-  // body kit
-  const kitSec = $(`<details class="sec" open><summary>Body kit</summary><div class="body" id="kit-body"></div></details>`);
-  const kb = kitSec.querySelector('#kit-body');
-  const partCard = (name, title, styleHtml) => {
-    const el = $(`<div class="part" data-part="${name}"><div class="head"><span>${title}</span><label class="switch"><input type="checkbox" aria-label="${title}"><b></b></label></div>
-      <div class="opts">${styleHtml}<div><span class="lbl">Wykończenie</span><select data-k="mat">${optionList(KIT_FINISHES, state[name].mat)}</select></div></div></div>`);
-    el.querySelector('input[type=checkbox]').onchange = (e) => { state[name].on = e.target.checked; commit(false, false, name); };
-    el.querySelectorAll('select').forEach((s) => { s.onchange = () => { state[name][s.dataset.k] = s.value; commit(false, false, name); }; });
-    return el;
-  };
-  const styleSel = (name) => `<div><span class="lbl">Styl (inspirowany)</span><select data-k="style">${optionList(STYLES, state[name].style)}</select></div>`;
-  kb.appendChild(partCard('splitter', 'Przedni splitter (lip)', styleSel('splitter')));
-  kb.appendChild(partCard('skirts', 'Progi boczne', styleSel('skirts')));
-  kb.appendChild(partCard('diffuser', 'Dyfuzor tylny', styleSel('diffuser')));
-  kb.appendChild(partCard('spoiler', 'Spoiler bagażnika', `<div><span class="lbl">Typ</span><select data-k="type">${optionList({ stock: 'Seryjny Performance (lip)', ducktail: 'Ducktail', wing: 'Skrzydło GT' }, state.spoiler.type)}</select></div>`));
-  const mir = $(`<div class="part" data-part="mirrors"><div class="head"><span>Obudowy lusterek z karbonu</span><label class="switch"><input type="checkbox" aria-label="Karbonowe lusterka"><b></b></label></div></div>`);
-  mir.querySelector('input').onchange = (e) => { state.mirrorsCarbon = e.target.checked; commit(false, true); };
-  kb.appendChild(mir);
-  kb.appendChild($(`<p class="fine">Elementy kitu są dopasowywane automatycznie do bryły modelu. Wygląd „karbon" to proceduralna tekstura. Nazwy stylów oznaczają jedynie inspirację — to nie są wierne kopie produktów.</p>`));
+  // folie zmieniające kolor
+  const fl = $(`<details class="sec" open><summary>Folie zmieniające kolor</summary><div class="body">
+    <div class="swatches" id="w-swatches"></div>
+    <p class="fine" id="w-note">Kolor zmienia się z kątem patrzenia — obracaj auto. <a href="#folie">Opisy, linki i zdjęcia ↓</a></p>
+  </div></details>`);
+  const ws = fl.querySelector('#w-swatches');
+  WRAPS.forEach((c) => {
+    const b = $(`<button class="sw" type="button" data-id="${c.id}" title="${esc(c.brand)} ${esc(c.name)}"><i style="background:${grad(c.colors)}"></i><span>${esc(c.name.replace('Gloss Flip ', '').replace('CK892G Chameleon Metallic Gloss ', 'TeckWrap ').replace('Holograficzny / iryzujący chrom', 'Holo chrom'))}</span></button>`);
+    b.onclick = () => { state.color = c.id; commit(); };
+    ws.appendChild(b);
+  });
+  panel.appendChild(fl);
+
+  // pakiety body kitu (radio)
+  const kitSec = $(`<details class="sec" open><summary>Pakiet body kitu</summary><div class="body"><div class="kits" id="kits" role="radiogroup" aria-label="Pakiet body kitu"></div>
+    <p class="fine">Pakiet to komplet części naraz (splitter, progi, dyfuzor, spoiler, lusterka). Elementy są dopasowywane do bryły modelu. Nazwy „W stylu…” oznaczają wyłącznie inspirację — to nie są wierne kopie produktów.</p></div></details>`);
+  const kc = kitSec.querySelector('#kits');
+  Object.entries(KITS).forEach(([id, k]) => {
+    const el = $(`<label class="kitcard" data-id="${id}"><input type="radio" name="kit" value="${id}"><span class="kt"><b>${esc(k.label)}</b><small>${esc(k.desc)}</small><em>${esc(k.list.join(' · '))}</em></span></label>`);
+    el.querySelector('input').onchange = () => { state.kit = id; commit(false, false, 'kit'); };
+    kc.appendChild(el);
+  });
   panel.appendChild(kitSec);
 
   // felgi
@@ -384,34 +420,35 @@ function buildUI() {
   panel.appendChild($(`<details class="sec" open><summary>Podsumowanie konfiguracji</summary><div class="body"><ul class="summary" id="summary"></ul></div></details>`));
 }
 
+function colorLabel() {
+  const c = paintInfo();
+  if (c.kind === 'custom') return `Własny (${state.custom}), ${FINISHES[state.finish].label.toLowerCase()}`;
+  if (c.kind === 'factory') return `${c.label} (fabryczny)`;
+  if (c.kind === 'wrap') return `${c.brand} ${c.name} (folia zmieniająca kolor)`;
+  return `${c.label}, ${FINISHES[state.finish].label.toLowerCase()}`;
+}
+
 function refreshUI() {
+  const c = paintInfo(); const solidish = c.kind === 'solid' || c.kind === 'custom';
+  panel.querySelectorAll('#f-swatches .sw').forEach((b) => b.setAttribute('aria-pressed', String(state.color === b.dataset.id)));
   panel.querySelectorAll('#swatches .sw').forEach((b) => b.setAttribute('aria-pressed', String(state.color === b.dataset.id)));
-  panel.querySelectorAll('#finishes .chip').forEach((b) => b.setAttribute('aria-pressed', String(state.finish === b.dataset.id)));
+  panel.querySelectorAll('#w-swatches .sw').forEach((b) => b.setAttribute('aria-pressed', String(state.color === b.dataset.id)));
+  document.querySelectorAll('.wcard').forEach((el) => el.setAttribute('aria-current', String(el.dataset.id === state.color)));
+  panel.querySelectorAll('#finishes .chip').forEach((b) => { b.setAttribute('aria-pressed', String(solidish && state.finish === b.dataset.id)); b.dataset.dim = String(!solidish); });
   panel.querySelectorAll('#wheel-sw .sw').forEach((b) => b.setAttribute('aria-pressed', String(state.wheelColor === b.dataset.id)));
   panel.querySelector('#custom-color').value = state.custom;
   panel.querySelector('#wheel-custom').value = state.wheelCustom;
   panel.querySelector('#lower').value = state.lower;
   panel.querySelector('#lower-val').textContent = state.lower + ' mm';
-  ['splitter', 'skirts', 'diffuser', 'spoiler'].forEach((n) => {
-    const el = panel.querySelector(`[data-part="${n}"]`);
-    el.querySelector('input[type=checkbox]').checked = state[n].on;
-    el.dataset.off = String(!state[n].on);
-    el.querySelectorAll('select').forEach((s) => { s.value = state[n][s.dataset.k]; });
-  });
-  panel.querySelector('[data-part="mirrors"] input').checked = state.mirrorsCarbon;
-  // podsumowanie
-  const fin = FINISHES[state.finish].label;
-  const colName = state.color === 'custom' ? `Własny (${state.custom})` : COLORS.find((c) => c.id === state.color).label;
-  const wc = state.wheelColor === 'custom' ? `własny (${state.wheelCustom})` : WHEEL_COLORS.find((c) => c.id === state.wheelColor).label.toLowerCase();
-  const part = (n, t) => (state[n].on ? `${t} · ${KIT_FINISHES[state[n].mat].toLowerCase()}` : 'brak (seryjny)');
+  panel.querySelectorAll('.kitcard').forEach((el) => { const on = el.dataset.id === state.kit; el.querySelector('input').checked = on; el.dataset.on = String(on); });
+  const fn = panel.querySelector('#f-note');
+  fn.textContent = c.kind === 'factory' ? `${c.label} — ${c.avail}` : 'Wybierz kolor, aby zobaczyć dostępność w wersji Performance i w Polsce.';
+  const k = KITS[state.kit] || KITS.none;
+  const wc = state.wheelColor === 'custom' ? `własny (${state.wheelCustom})` : WHEEL_COLORS.find((x) => x.id === state.wheelColor).label.toLowerCase();
   const items = [
     ['Model 3D', 'Model 3 Highland (2024)'],
-    ['Folia / lakier', `${colName}, ${fin.toLowerCase()}`],
-    ['Przedni splitter', part('splitter', STYLES[state.splitter.style])],
-    ['Progi', part('skirts', STYLES[state.skirts.style])],
-    ['Dyfuzor tylny', part('diffuser', STYLES[state.diffuser.style])],
-    ['Spoiler', state.spoiler.on ? `${{ stock: 'seryjny Performance', ducktail: 'ducktail', wing: 'skrzydło GT' }[state.spoiler.type]} · ${KIT_FINISHES[state.spoiler.mat].toLowerCase()}` : 'brak'],
-    ['Lusterka', state.mirrorsCarbon ? 'karbon' : 'w kolorze nadwozia'],
+    ['Lakier / folia', colorLabel()],
+    ['Body kit', `${k.label} — ${k.list.join(', ')}`],
     ['Felgi', `seryjne Highland, ${wc}`],
     ['Obniżenie', state.lower ? `${state.lower} mm` : 'seryjne'],
   ];
@@ -420,15 +457,51 @@ function refreshUI() {
 
 function commit(full = false, materialsOnly = false, part = null) {
   if (!ready) { refreshUI(); persist(); return; }
-  if (full) applyAll();
-  else if (part) { applyMaterials(); rebuildPart(part); }
-  else {
-    applyMaterials();
-    // zmiana wykończenia części „kolor nadwozia" nie wymaga przebudowy – materiał współdzielony
-  }
-  if (!full && !part && !materialsOnly) { /* kolor/wykończenie: tylko materiały */ }
+  if (full || part === 'kit') applyAll();
+  else applyMaterials();
   refreshUI();
   persist();
+}
+
+// ------------------------------------------------------------------ galeria folii + kolory fabryczne (sekcje strony)
+function buildGallery() {
+  const grid = document.getElementById('wraps-grid');
+  if (grid) {
+    WRAPS.forEach((w) => {
+      const card = $(`<article class="wcard" data-id="${w.id}" aria-current="false">
+        <div class="wmedia"></div>
+        <div class="wbody">
+          <h3>${esc(w.name)}</h3>
+          <p class="wmeta"><strong>${esc(w.brand)}</strong> · ${esc(w.series)} · ${w.code && w.code !== "—" ? esc(w.code) + " · " : ""}${esc(w.finish)}</p>
+          <p>${esc(w.desc)}</p>
+          <p class="wspec">Kolory: ${esc(w.spec)}</p>
+          <div class="wlinks"><button type="button" class="btn apply">Nałóż na auto</button>
+            ${w.url ? `<a href="${esc(w.url)}" target="_blank" rel="noopener">Strona produktu</a>` : ''}
+            ${w.photoUrl ? `<a href="${esc(w.photoUrl)}" target="_blank" rel="noopener">Zobacz zdjęcia u producenta</a>` : ''}</div>
+        </div></article>`);
+      const media = card.querySelector('.wmedia');
+      if (w.photo) {
+        media.innerHTML = `<figure><img src="${esc(w.photo.src)}" alt="${esc(w.photo.alt)}" loading="lazy" width="1280" height="960"><figcaption>Zdjęcie: <a href="${esc(w.photo.page)}" target="_blank" rel="noopener">${esc(w.photo.author)}</a>, <a href="${esc(w.photo.licenseUrl)}" target="_blank" rel="noopener">${esc(w.photo.license)}</a>, Wikimedia Commons (${esc(w.photo.note)}). To zdjęcie ogólnej folii holograficznej, nie produktu z tej karty.</figcaption></figure>`;
+      } else {
+        const cv = document.createElement('canvas'); cv.width = 480; cv.height = 300; cv.setAttribute('role', 'img'); cv.setAttribute('aria-label', `Podgląd koloru: ${w.name}`);
+        renderSwatch(cv, w.colors, w.mode === 'rainbow' ? 2 : 1);
+        media.appendChild(cv);
+        media.appendChild($(`<p class="swcap">Podgląd renderowany przez aplikację (kula w barwach folii) — brak darmowego zdjęcia tego produktu na wolnej licencji.</p>`));
+      }
+      card.querySelector('.apply').onclick = () => {
+        state.color = w.id; commit();
+        document.querySelector('.viewer').scrollIntoView({ behavior: 'smooth', block: 'center' });
+      };
+      grid.appendChild(card);
+    });
+  }
+  const ft = document.getElementById('factory-table');
+  if (ft) {
+    ft.innerHTML = FACTORY.map((c) => `<tr><td><i class="dot" style="background:${c.hex}"></i></td><th scope="row">${esc(c.label)}<small>${esc(c.pl)}</small></th><td>${esc(c.avail)}</td><td><button type="button" class="btn" data-f="${c.id}">Pokaż</button></td></tr>`).join('');
+    ft.querySelectorAll('button[data-f]').forEach((b) => { b.onclick = () => { state.color = b.dataset.f; commit(); document.querySelector('.viewer').scrollIntoView({ behavior: 'smooth', block: 'center' }); }; });
+  }
+  const fsrc = document.getElementById('factory-sources');
+  if (fsrc) fsrc.innerHTML = FACTORY_SOURCES.map(([t, u]) => `<li><a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a></li>`).join('');
 }
 
 // ------------------------------------------------------------------ widoki kamery
@@ -462,11 +535,11 @@ document.getElementById('btn-png').onclick = () => {
   const out = document.createElement('canvas'); out.width = w; out.height = h;
   const g = out.getContext('2d');
   const gr = g.createRadialGradient(w / 2, h * 0.3, 0, w / 2, h * 0.3, Math.max(w, h) * 0.8);
-  gr.addColorStop(0, '#232a38'); gr.addColorStop(0.55, '#131720'); gr.addColorStop(1, '#0b0d11');
+  gr.addColorStop(0, '#47536a'); gr.addColorStop(0.55, '#262e3d'); gr.addColorStop(1, '#141922');
   g.fillStyle = gr; g.fillRect(0, 0, w, h);
   g.drawImage(canvas, 0, 0);
   g.fillStyle = 'rgba(255,255,255,.55)'; g.font = `${Math.round(h / 45)}px system-ui, sans-serif`;
-  g.fillText('Model 3 Highland Performance — konfigurator (model 3D: RBLXSupercars, CC BY 4.0)', Math.round(h / 40), h - Math.round(h / 40));
+  g.fillText('Model 3 Highland — konfigurator AICenter (model 3D: RBLXSupercars, CC BY 4.0)', Math.round(h / 40), h - Math.round(h / 40));
   out.toBlob((blob) => {
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'model3-highland-konfiguracja.png';
     document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
@@ -502,6 +575,7 @@ renderer.setAnimationLoop(() => {
 });
 
 buildUI();
+buildGallery();
 applyAll();
 refreshUI();
 persist();

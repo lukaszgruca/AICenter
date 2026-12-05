@@ -78,10 +78,11 @@
       <span class="brand-mark" aria-hidden="true"></span>
       <div>
         <h1>Konfigurator Model 3 <em>Highland Performance</em></h1>
-        <p>Folia · body kit · felgi · obniżenie — realistyczny model 3D Highland 2024</p>
+        <p>Lakier fabryczny · folie zmieniające kolor · pakiety body kitu · felgi — model 3D Highland 2024</p>
       </div>
     </div>
     <nav class="actions" aria-label="Akcje">
+      <a class="btn btn-ghost" href="#folie">Folie ↓</a>
       <a class="btn btn-ghost" href="#info">Body kity ↓</a>
       <button id="btn-share" class="btn" title="Skopiuj link z konfiguracją">Kopiuj link</button>
       <button id="btn-png" class="btn" title="Zapisz zrzut ekranu jako PNG">Zrzut PNG</button>
@@ -109,6 +110,23 @@
 
     <aside class="panel" id="panel" aria-label="Panel konfiguracji"></aside>
   </main>
+
+  <section class="info" id="folie">
+    <div class="wrap">
+      <h2>Folie zmieniające kolor</h2>
+      <p class="lead">Folie typu „flip” / chameleon zmieniają barwę zależnie od kąta patrzenia. Barwy w aplikacji są <strong>przybliżone</strong> i oparte na oficjalnych nazwach i opisach producentów (np. „Blue/Red”) oraz tabelach dystrybutorów — to nie są próbki z folii, a prawdziwy efekt zależy od światła i kształtu nadwozia. Kliknij „Nałóż na auto” i obracaj model. Zdjęcia pokazujemy wyłącznie, gdy znaleźliśmy je na wolnej licencji; w pozostałych przypadkach jest podgląd renderowany przez aplikację i link do zdjęć producenta.</p>
+      <div class="wgrid" id="wraps-grid"></div>
+    </div>
+  </section>
+
+  <section class="info" id="fabryczne">
+    <div class="wrap">
+      <h2>Kolory fabryczne Model 3 Highland</h2>
+      <p class="lead">Lakiery oferowane przez Teslę w Modelu 3 po liftingu (stan z grudnia 2026). Konfigurator tesla.com blokuje automatyczny odczyt, więc listę zweryfikowano w niezależnych źródłach poniżej; sprawdź aktualną ofertę i ceny dla Performance w konfiguratorze Tesli (tesla.com/pl_pl/model3/design). Deep Blue Metallic zniknął z oferty w maju 2026 i zastąpił go Marine Blue.</p>
+      <table class="ftable"><thead><tr><th></th><th>Kolor</th><th>Dostępność</th><th></th></tr></thead><tbody id="factory-table"></tbody></table>
+      <div class="note"><h3>Źródła</h3><ul id="factory-sources"></ul><p class="fine" style="margin-top:8px">Swatche (RGB) pochodzą z carruler.com, wykończenie (multi-coat, metalik) jest emulowane parametrami materiału PBR — to przybliżenie, nie wzorzec lakieru.</p></div>
+    </div>
+  </section>
 
   <section class="info" id="info">
     <div class="wrap">
