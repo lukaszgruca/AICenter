@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bitcoin – kurs i kluczowe wydarzenia</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2048%2048%22%20fill%3D%22none%22%20stroke%3D%22%238fc1ff%22%20stroke-width%3D%223%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Ccircle%20cx%3D%2224%22%20cy%3D%2224%22%20r%3D%2219%22/%3E%3Cpath%20d%3D%22M19%2015h7a4.5%204.5%200%200%201%200%209h-7M19%2024h8a5%205%200%200%201%200%2010h-8M19%2013v23M22%2011v4M27%2011v4M22%2034v3M27%2034v3%22/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="theme.css">
+  <style>
+    .tresc { flex: 1; min-width: 0; padding: 16px 18px 32px; overflow: auto; }
+    h1 { margin: 0 0 6px; font-size: 1.6rem; font-weight: 650; letter-spacing: 0.04em; }
+    h2 { font-size: 1.1rem; margin: 0 0 10px; }
+    h3 { font-size: 0.98rem; margin: 14px 0 6px; }
+    .lead { margin: 0 0 14px; color: var(--tekst-stlumiony); line-height: 1.45; max-width: 1000px; }
+    .karta { min-width: 0; background: var(--tlo-karta); border: 1px solid var(--obramowanie); border-radius: 16px; padding: 14px; margin-bottom: 16px; }
+    .staty { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin-bottom: 16px; }
+    .stat { background: var(--tlo-karta); border: 1px solid var(--obramowanie); border-radius: 14px; padding: 10px 12px; min-width: 0; }
+    .stat .et { font-size: 0.78rem; color: var(--tekst-slaby); text-transform: uppercase; letter-spacing: 0.06em; }
+    .stat .wart { font-size: 1.35rem; font-weight: 650; margin: 3px 0 2px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .stat .pod { font-size: 0.8rem; color: var(--tekst-stlumiony); line-height: 1.35; }
+    .sterowanie { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; margin-bottom: 10px; }
+    .grupa { display: inline-flex; align-items: center; gap: 8px; }
+    .grupa > .opis { font-size: 0.82rem; color: var(--tekst-slaby); }
+    .przelacznik { display: inline-flex; border: 1px solid var(--obramowanie-2); border-radius: 12px; overflow: hidden; }
+    .przelacznik button, .chip, .maly, select {
+      min-height: 38px; border: 0; background: var(--tlo); color: var(--tekst-przycisk);
+      font: inherit; font-size: 0.9rem; padding: 6px 11px; cursor: pointer; touch-action: manipulation;
+    }
+    .przelacznik button { white-space: nowrap; }
+    select { max-width: 100%; }
+    .przelacznik button + button { border-left: 1px solid var(--obramowanie-2); }
+    .przelacznik button[aria-pressed="true"] { background: var(--tlo-akcent); color: #fff; }
+    select { border: 1px solid var(--obramowanie-2); border-radius: 12px; }
+    select.wybrany { background: var(--tlo-akcent); color: #fff; }
+    .chipy { display: flex; flex-wrap: wrap; gap: 8px; }
+    .chip { border: 1px solid var(--obramowanie-2); border-radius: 999px; display: inline-flex; align-items: center; gap: 6px; }
+    .chip[aria-pressed="true"] { background: var(--tlo-akcent); border-color: var(--akcent); color: #fff; }
+    .chip[aria-pressed="false"] { opacity: 0.6; }
+    .chip i { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+    .maly { border: 1px solid var(--obramowanie-2); border-radius: 12px; }
+    label.check { display: inline-flex; align-items: center; gap: 6px; font-size: 0.9rem; color: var(--tekst-przycisk); min-height: 38px; cursor: pointer; }
+    label.check input { width: 18px; height: 18px; accent-color: var(--akcent); }
+    label.check .linia { width: 18px; height: 0; border-top: 2px solid; display: inline-block; }
+    .uklad { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 14px; align-items: stretch; }
+    .wykres { position: relative; height: min(620px, 70vh); min-height: 420px; }
+    .os { display: flex; flex-direction: column; min-height: 0; height: min(620px, 70vh); min-height: 420px; border: 1px solid var(--obramowanie); border-radius: 12px; background: var(--tlo-wew); }
+    .os-nag { padding: 8px 12px; font-size: 0.85rem; color: var(--tekst-stlumiony); border-bottom: 1px solid var(--obramowanie); display: flex; justify-content: space-between; gap: 8px; }
+    .os ol { list-style: none; margin: 0; padding: 6px; overflow-y: auto; flex: 1; scrollbar-width: thin; }
+    .os li { border-left: 3px solid var(--k); border-radius: 8px; margin: 0 0 6px; background: var(--tlo-karta); }
+    .os li.aktywny { background: var(--tlo-aktywne); outline: 1px solid var(--akcent); }
+    .os li.najechany { background: var(--tlo-hover); }
+    .zd { display: block; width: 100%; text-align: left; background: none; border: 0; color: inherit; font: inherit; padding: 8px 10px 4px; cursor: pointer; }
+    .zd .gora { display: flex; justify-content: space-between; gap: 8px; font-size: 0.78rem; color: var(--tekst-slaby); }
+    .zd .tyt { font-weight: 620; font-size: 0.92rem; margin: 2px 0; color: var(--tekst); }
+    .zd .op { font-size: 0.82rem; color: var(--tekst-tresc); line-height: 1.38; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .os li.aktywny .zd .op { -webkit-line-clamp: unset; display: block; }
+    .wplyw { font-weight: 650; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .wzrost { color: #3ddc84; } .spadek { color: #ff6b6b; }
+    .dol { display: flex; justify-content: space-between; gap: 8px; padding: 0 10px 7px; font-size: 0.76rem; color: var(--tekst-slaby); }
+    .dol a { color: var(--akcent-jasny); }
+    .info { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 16px; margin-top: 10px; font-size: 0.85rem; color: var(--tekst-stlumiony); }
+    #status.blad { color: #ffb86b; }
+    .zrodla, .tekst { line-height: 1.55; color: var(--tekst-tresc); font-size: 0.93rem; }
+    .zrodla a, .tekst a { color: var(--akcent-jasny); }
+    .zrodla ul, .tekst ul { padding-left: 20px; margin: 6px 0 10px; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--obramowanie); vertical-align: top; }
+    th { color: var(--tekst-stlumiony); font-weight: 600; }
+    .tabela { overflow-x: auto; }
+    .uwaga { border: 1px solid #5a4a2a; background: #211c13; color: #e8d6b0; border-radius: 12px; padding: 10px 12px; font-size: 0.9rem; line-height: 1.45; }
+    @media (max-width: 1180px) {
+      .uklad { grid-template-columns: minmax(0, 1fr); }
+      .os { height: auto; max-height: 460px; min-height: 0; }
+    }
+    @media (max-width: 820px) {
+      .tresc { padding: 12px 10px 28px; }
+      .karta { padding: 10px; }
+      .lead { font-size: 0.92rem; }
+      .wykres { height: 430px; min-height: 0; }
+      .staty { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+      .stat .wart { font-size: 1.1rem; }
+      .sterowanie { gap: 8px; }
+      .chipy { flex: 1 1 100%; min-width: 0; max-width: 100%; flex-wrap: nowrap; overflow-x: auto; padding-bottom: 4px; scrollbar-width: thin; }
+      .chip { flex: 0 0 auto; white-space: nowrap; font-size: 0.8rem; min-height: 34px; padding: 4px 9px; }
+      .przelacznik button, .maly, select { font-size: 0.82rem; padding: 6px 8px; min-height: 36px; }
+      .grupa > .opis { display: none; }
+      .grupa { flex-wrap: wrap; min-width: 0; }
+      select { width: 120px; }
+      .stat { padding: 8px 10px; }
+      .stat .et { font-size: 0.7rem; }
+      .stat .pod { font-size: 0.74rem; }
+      .os-nag { font-size: 0.8rem; }
+    }
+  </style>
+</head>
+<body>
+  <nav class="menu" aria-label="Menu podstron">
+    <a href="sim.html" aria-label="SIM">
+      <svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="4" y="5" width="40" height="29" rx="4"></rect>
+        <path d="M18 40h12"></path>
+        <path d="M24 34v6"></path>
+        <polygon points="15,13 15,27 25,20" fill="currentColor" stroke="none"></polygon>
+        <path d="M28 22c2.2-5 4.4-5 6.6 0s4.4 5 6.6 0"></path>
+      </svg>
+      <span>SIM</span>
+    </a>
+    <a href="calculator.html" aria-label="Calculator">
+      <svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="9" y="4" width="30" height="40" rx="4"></rect>
+        <rect x="14" y="9" width="20" height="8" rx="1.5"></rect>
+        <path d="M16 24h4M22 24h4M28 24h4"></path>
+        <path d="M16 30h4M22 30h4M28 30h4"></path>
+        <path d="M16 36h4M22 36h10"></path>
+      </svg>
+      <span>Calculator</span>
+    </a>
+    <a href="zawody-ai.html" aria-label="Zawody vs AI">
+      <svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M7 5v36h36"></path>
+        <circle cx="15" cy="31" r="3"></circle>
+        <circle cx="22" cy="17" r="3"></circle>
+        <circle cx="30" cy="27" r="3"></circle>
+        <circle cx="37" cy="12" r="3"></circle>
+      </svg>
+      <span class="dwie-linie">Zawody<br>vs AI</span>
+    </a>
+    <a href="bitcoin.html" aria-current="page" aria-label="Bitcoin">
+      <svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="24" cy="24" r="19"></circle>
+        <path d="M19 15h7a4.5 4.5 0 0 1 0 9h-7"></path>
+        <path d="M19 24h8a5 5 0 0 1 0 10h-8"></path>
+        <path d="M19 13v23"></path>
+        <path d="M22 11v4M27 11v4M22 34v3M27 34v3"></path>
+      </svg>
+      <span>Bitcoin</span>
+    </a>
+  </nav>
+
+  <main class="tresc">
+    <h1>Bitcoin</h1>
+    <p class="lead">Kurs BTC/USD od 2010 roku do dziś z kluczowymi wydarzeniami: halvingami, regulacjami, szokami makro, upadkami giełd i decyzjami instytucji. Kliknij wydarzenie na osi czasu, aby przybliżyć wykres; najedź na znacznik, aby zobaczyć opis i wpływ na cenę. Wszystkie ceny i procenty wyliczono z prawdziwych danych dziennych (źródła na dole strony).</p>
+
+    <section class="staty" aria-label="Podsumowanie">
+      <div class="stat"><div class="et">Kurs BTC/USD</div><div class="wart" id="s-kurs">–</div><div class="pod" id="s-kurs-pod">–</div></div>
+      <div class="stat"><div class="et">Rekord (ATH, zamknięcie)</div><div class="wart" id="s-ath">–</div><div class="pod" id="s-ath-pod">–</div></div>
+      <div class="stat"><div class="et">Od rekordu</div><div class="wart" id="s-dd">–</div><div class="pod" id="s-dd-pod">–</div></div>
+      <div class="stat"><div class="et">Średnia 200-tygodniowa</div><div class="wart" id="s-wma">–</div><div class="pod" id="s-wma-pod">–</div></div>
+      <div class="stat"><div class="et">Realized price</div><div class="wart" id="s-rp">–</div><div class="pod" id="s-rp-pod">–</div></div>
+    </section>
+
+    <section class="karta" aria-label="Wykres kursu">
+      <div class="sterowanie">
+        <div class="grupa"><span class="opis">Skala</span>
+          <div class="przelacznik" id="skala">
+            <button type="button" data-v="logarithmic" aria-pressed="true">Log</button>
+            <button type="button" data-v="linear" aria-pressed="false">Liniowa</button>
+          </div>
+        </div>
+        <div class="grupa"><span class="opis">Zakres</span>
+          <div class="przelacznik" id="zakres">
+            <button type="button" data-v="all" aria-pressed="true">Wszystko</button>
+            <button type="button" data-v="5" aria-pressed="false">5 lat</button>
+            <button type="button" data-v="1" aria-pressed="false">1 rok</button>
+          </div>
+          <select id="cykl" aria-label="Cykl halvingowy"><option value="">Cykl…</option></select>
+        </div>
+        <button type="button" class="maly" id="reset">Resetuj zoom</button>
+        <label class="check"><input type="checkbox" id="pok-wma" checked><span class="linia" style="color:#8fc1ff"></span>200WMA</label>
+        <label class="check"><input type="checkbox" id="pok-rp" checked><span class="linia" style="color:#c79bff;border-top-style:dashed"></span>Realized price</label>
+      </div>
+      <div class="sterowanie">
+        <div class="przelacznik" id="kierunek">
+          <button type="button" data-v="all" aria-pressed="true">Wszystkie</button>
+          <button type="button" data-v="wzrost" aria-pressed="false">Wzrosty</button>
+          <button type="button" data-v="spadek" aria-pressed="false">Spadki</button>
+        </div>
+        <div class="chipy" id="kategorie"></div>
+      </div>
+      <div class="uklad">
+        <div class="wykres"><canvas id="wykres" aria-label="Wykres kursu bitcoina z wydarzeniami" role="img"></canvas></div>
+        <aside class="os" aria-label="Oś czasu wydarzeń">
+          <div class="os-nag"><span>Oś czasu</span><span id="licznik"></span></div>
+          <ol id="lista"></ol>
+        </aside>
+      </div>
+      <div class="info">
+        <span id="status">Wczytywanie danych…</span>
+        <span>Zoom: kółko myszy lub szczypanie · przesuwanie: przeciągnij · <span class="wzrost">●</span> wzrost · <span class="spadek">●</span> spadek (zmiana 30 dni)</span>
+      </div>
+    </section>
+
+    <section class="karta tekst" aria-label="Punkty opłacalności">
+      <h2>Punkty opłacalności</h2>
+      <ul>
+        <li><b style="color:#8fc1ff">Średnia 200-tygodniowa (200WMA)</b> – średnia z 200 ostatnich tygodniowych zamknięć (ok. 4 lata, czyli pełny cykl halvingowy), liczona na tej stronie z danych dziennych. W poprzednich bessach kurs schodził w jej okolice lub krótko poniżej (2015, 2018, 2020, 2022); historycznie oznaczała strefę, w której długoterminowi kupujący byli „na plusie”.</li>
+        <li><b style="color:#c79bff">Realized price</b> – średnia cena, po jakiej każda moneta była ostatnio przesuwana w łańcuchu, czyli przybliżony średni koszt zakupu wszystkich posiadaczy. Liczona jako PriceUSD / MVRV z darmowego API Coin Metrics. Gdy kurs jest poniżej, przeciętny posiadacz ma stratę – tak było przy dnach 2015, 2018–19, 2020 (chwilowo) i 2022.</li>
+        <li><b>Koszt wydobycia</b> – nie pokazujemy: nie ma darmowego, wiarygodnego i ciągłego źródła danych o koszcie produkcji 1 BTC, a szacunki różnią się kilkukrotnie zależnie od założeń (cena energii, sprzęt).</li>
+      </ul>
+    </section>
+
+    <section class="karta zrodla" id="dane" aria-label="Źródła danych">
+      <h2>Źródła i metodologia</h2>
+      <div class="tabela"><table>
+        <thead><tr><th>Okres</th><th>Dane</th><th>Źródło</th></tr></thead>
+        <tbody id="tab-zrodla"></tbody>
+      </table></div>
+      <h3>Jak liczony jest wpływ wydarzenia</h3>
+      <ul>
+        <li><b>Wpływ 30 dni</b> = zmiana od zamknięcia dnia poprzedzającego wydarzenie do zamknięcia 30 dni później (w tooltipie także 90 dni). Dla wydarzeń sprzed mniej niż 30 dni – zmiana do ostatniego dostępnego zamknięcia (oznaczone „do dziś”).</li>
+        <li><b>Kierunek</b> (zielony/czerwony) = znak zmiany 30-dniowej, a nie ocena wydarzenia.</li>
+        <li><b>Szczyty i dna</b> nie są wpisane ręcznie, tylko wykryte z danych algorytmem zigzag na zamknięciach dziennych: szczyt = maksimum, po którym kurs spadł o ≥50%; dno = minimum, po którym kurs wzrósł o ≥100%. Dla szczytu wpływ = spadek do kolejnego dna, dla dna = wzrost do kolejnego szczytu. Maksima śróddzienne (np. ok. 126 tys. $ w X 2025) są wyższe niż zamknięcia dzienne.</li>
+        <li>Opisy wydarzeń mają linki do źródeł (Wikipedia, komunikaty Fed/SEC/Białego Domu, serwisy finansowe). Data wydarzenia to dzień ogłoszenia lub pierwszej reakcji rynku.</li>
+      </ul>
+      <h3>Odświeżanie na żywo</h3>
+      <p id="live-opis">Po otwarciu strona pobiera ostatnie świece dzienne z publicznego API Bitstamp (to samo źródło co dane historyczne) i bieżący kurs spot z Coinbase. Jeśli API nie odpowiada, wykres pokazuje dane statyczne zapisane w pliku <code>data/btc-daily.json</code>.</p>
+      <p class="uwaga"><b>To nie jest porada inwestycyjna.</b> Strona ma charakter edukacyjny i historyczny. Kurs bitcoina jest bardzo zmienny, a przeszłe zachowanie ceny po halvingach czy innych wydarzeniach nie gwarantuje podobnych ruchów w przyszłości. Związek wydarzeń z ceną jest czasowy, nie zawsze przyczynowy.</p>
+    </section>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.6/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-date-fns@3.0.0/dist/chartjs-adapter-date-fns.bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/hammerjs@2.0.8/hammer.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-zoom@2.0.1/dist/chartjs-plugin-zoom.min.js"></script>
+  <script src="bitcoin.js"></script>
+</body>
+</html>
