@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Zawody vs AI</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2048%2048%22%20fill%3D%22none%22%20stroke%3D%22%238fc1ff%22%20stroke-width%3D%223%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M7%205v36h36%22/%3E%3Ccircle%20cx%3D%2215%22%20cy%3D%2231%22%20r%3D%223%22/%3E%3Ccircle%20cx%3D%2222%22%20cy%3D%2217%22%20r%3D%223%22/%3E%3Ccircle%20cx%3D%2230%22%20cy%3D%2227%22%20r%3D%223%22/%3E%3Ccircle%20cx%3D%2237%22%20cy%3D%2212%22%20r%3D%223%22/%3E%3C/svg%3E">
+  <style>
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body {
+      margin: 0;
+      display: flex;
+      font-family: system-ui, sans-serif;
+      background: #0f141a;
+      color: #e4e9ef;
+    }
+    /* Menu: ten sam układ co na pozostałych stronach, w ciemnych kolorach */
+    .menu {
+      width: 108px;
+      flex: 0 0 108px;
+      background: #18202a;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      padding: 16px 10px;
+      min-height: 100vh;
+    }
+    .menu a {
+      width: 84px;
+      min-height: 84px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 4px;
+      border-radius: 18px;
+      text-decoration: none;
+      color: #dbe3ec;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .menu a[aria-current="page"] { background: #2a3746; }
+    .menu svg { width: 46px; height: 46px; }
+    .menu span {
+      font-size: 15px;
+      font-weight: 650;
+      letter-spacing: 0.06em;
+    }
+    .menu span.dwie-linie { text-align: center; line-height: 1.15; }
+    .tresc {
+      flex: 1;
+      min-width: 0;
+      padding: 16px 18px 32px;
+      overflow: auto;
+    }
+    h1 {
+      margin: 0 0 6px;
+      font-size: 1.6rem;
+      font-weight: 650;
+      letter-spacing: 0.04em;
+    }
+    h2 { font-size: 1.1rem; margin: 0 0 10px; }
+    .lead { margin: 0 0 14px; color: #a9b6c3; line-height: 1.45; max-width: 980px; }
+    .karta {
+      background: #171e27;
+      border: 1px solid #243041;
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 16px;
+    }
+    .sterowanie { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; margin-bottom: 12px; }
+    input[type="search"] {
+      flex: 1 1 240px;
+      min-width: 0;
+      min-height: 44px;
+      padding: 8px 12px;
+      border-radius: 12px;
+      border: 1px solid #33445a;
+      background: #0f141a;
+      color: #e4e9ef;
+      font-size: 1rem;
+    }
+    .przelacznik { display: inline-flex; border: 1px solid #33445a; border-radius: 12px; overflow: hidden; }
+    .przelacznik button, .chip, .maly {
+      min-height: 40px;
+      border: 0;
+      background: #0f141a;
+      color: #c9d4df;
+      font: inherit;
+      font-size: 0.92rem;
+      padding: 6px 12px;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+    .przelacznik button[aria-pressed="true"] { background: #2f4c6a; color: #fff; }
+    .chipy { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 4px; }
+    .chip { border: 1px solid #33445a; border-radius: 999px; }
+    .chip[aria-pressed="true"] { background: #2f4c6a; border-color: #4f7aa3; color: #fff; }
+    .maly { border: 1px solid #33445a; border-radius: 12px; }
+    label.check { display: inline-flex; align-items: center; gap: 6px; font-size: 0.92rem; color: #c9d4df; min-height: 40px; }
+    label.check input { width: 18px; height: 18px; accent-color: #4f7aa3; }
+    .wykres { position: relative; height: min(640px, 72vh); min-height: 380px; }
+    .info { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 16px; margin-top: 10px; font-size: 0.9rem; color: #a9b6c3; }
+    .gradient { display: inline-flex; align-items: center; gap: 8px; }
+    .gradient i { display: inline-block; width: 140px; height: 12px; border-radius: 6px; background: linear-gradient(90deg, hsl(130 65% 45%), hsl(55 85% 50%), hsl(0 75% 55%)); }
+    .szczegoly { margin-top: 10px; padding: 10px 12px; border: 1px solid #33445a; border-radius: 12px; background: #0f141a; font-size: 0.88rem; line-height: 1.45; }
+    .szczegoly b { font-size: 0.98rem; }
+    .tabela { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid #243041; vertical-align: top; }
+    th { color: #a9b6c3; font-weight: 600; cursor: pointer; white-space: nowrap; user-select: none; }
+    td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    tbody tr { cursor: pointer; }
+    tbody tr:hover { background: #1d2733; }
+    .en { color: #8796a6; font-size: 0.82rem; }
+    .kropka { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; vertical-align: 0; }
+    .zrodla { line-height: 1.55; color: #c3ced9; font-size: 0.93rem; }
+    .zrodla a { color: #8fc1ff; }
+    .zrodla ul { padding-left: 20px; margin: 6px 0 10px; }
+    @media (max-width: 820px) {
+      .menu { width: 84px; flex-basis: 84px; padding: 12px 6px; }
+      .menu a { width: 72px; min-height: 76px; }
+      .tresc { padding: 12px 10px 28px; }
+      .karta { padding: 10px; }
+      .wykres { height: 440px; min-height: 0; }
+      th, td { padding: 6px 4px; font-size: 0.84rem; }
+      .ukryj-waskie { display: none; }
+      .lead { font-size: 0.92rem; }
+      .sterowanie { gap: 8px 10px; }
+      .chipy { gap: 6px; flex-wrap: nowrap; overflow-x: auto; padding-bottom: 4px; scrollbar-width: thin; }
+      .chip { flex: 0 0 auto; white-space: nowrap; }
+      .chip { font-size: 0.8rem; min-height: 34px; padding: 4px 9px; }
+      .przelacznik button, .maly { font-size: 0.85rem; padding: 6px 10px; }
+    }
+  </style>
+</head>
+<body>
+  <nav class="menu" aria-label="Menu podstron">
+    <a href="sim.html" aria-label="SIM">
+      <svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="4" y="5" width="40" height="29" rx="4"></rect>
+        <path d="M18 40h12"></path>
+        <path d="M24 34v6"></path>
+        <polygon points="15,13 15,27 25,20" fill="currentColor" stroke="none"></polygon>
+        <path d="M28 22c2.2-5 4.4-5 6.6 0s4.4 5 6.6 0"></path>
+      </svg>
+      <span>SIM</span>
+    </a>
+    <a href="calculator.html" aria-label="Calculator">
+      <svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="9" y="4" width="30" height="40" rx="4"></rect>
+        <rect x="14" y="9" width="20" height="8" rx="1.5"></rect>
+        <path d="M16 24h4M22 24h4M28 24h4"></path>
+        <path d="M16 30h4M22 30h4M28 30h4"></path>
+        <path d="M16 36h4M22 36h10"></path>
+      </svg>
+      <span>Calculator</span>
+    </a>
+    <a href="zawody-ai.html" aria-current="page" aria-label="Zawody vs AI">
+      <svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M7 5v36h36"></path>
+        <circle cx="15" cy="31" r="3"></circle>
+        <circle cx="22" cy="17" r="3"></circle>
+        <circle cx="30" cy="27" r="3"></circle>
+        <circle cx="37" cy="12" r="3"></circle>
+      </svg>
+      <span class="dwie-linie">Zawody<br>vs AI</span>
+    </a>
+  </nav>
+
+  <main class="tresc">
+    <h1>Zawody vs AI</h1>
+    <p class="lead">
+      Każdy punkt to zawód w USA. Oś X: wskaźnik przydatności generatywnej AI w pracy danego zawodu
+      (Microsoft Research, 0–100). Oś Y: mediana rocznych zarobków (BLS, maj 2025).
+      Kolor łączy oba wymiary: zielony = niska ekspozycja na AI i wysoka płaca, czerwony = wysoka ekspozycja i niska płaca.
+    </p>
+
+    <section class="karta" aria-label="Wykres">
+      <div class="sterowanie">
+        <input type="search" id="szukaj" placeholder="Szukaj zawodu (PL lub EN)…" aria-label="Szukaj zawodu">
+        <div class="przelacznik" role="group" aria-label="Skala osi Y">
+          <button type="button" id="skala-log" aria-pressed="true">Log</button>
+          <button type="button" id="skala-lin" aria-pressed="false">Liniowa</button>
+        </div>
+        <div class="przelacznik" role="group" aria-label="Zakres osi X">
+          <button type="button" id="x-wasko" aria-pressed="true">X: 0–55</button>
+          <button type="button" id="x-pelne" aria-pressed="false">X: 0–100</button>
+        </div>
+        <label class="check"><input type="checkbox" id="etykiety" checked> Podpisy</label>
+        <label class="check"><input type="checkbox" id="rozmiar" checked> Wielkość = zatrudnienie</label>
+      </div>
+      <div class="chipy" id="kategorie" role="group" aria-label="Kategorie"></div>
+      <div class="sterowanie" style="margin: 6px 0 0;">
+        <button type="button" class="maly" id="wszystkie">Wszystkie kategorie</button>
+        <button type="button" class="maly" id="zadne">Żadna</button>
+      </div>
+      <div class="wykres"><canvas id="wykres" aria-label="Wykres punktowy: zawody, ekspozycja na AI i zarobki" role="img"></canvas></div>
+      <div class="szczegoly" id="szczegoly" hidden></div>
+      <div class="info">
+        <span id="licznik"></span>
+        <span class="gradient">bezpieczniej <i></i> bardziej narażone</span>
+      </div>
+    </section>
+
+    <section class="karta" aria-label="Tabela zawodów">
+      <h2>Lista zawodów <span class="en" id="licznik2"></span></h2>
+      <div class="tabela">
+        <table>
+          <thead>
+            <tr>
+              <th data-sort="pl">Zawód</th>
+              <th data-sort="ai_score" class="num">AI</th>
+              <th data-sort="median_wage" class="num">Mediana USD</th>
+              <th data-sort="growth" class="num ukryj-waskie">Prognoza 2025–35</th>
+              <th data-sort="employment_2025" class="num ukryj-waskie">Zatrudnienie</th>
+            </tr>
+          </thead>
+          <tbody id="wiersze"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="karta zrodla" aria-label="Źródła">
+      <h2>Źródła i jak czytać wykres</h2>
+      <ul>
+        <li><b>Oś X – AI applicability score</b>: Tomlinson, Jaffe, Wang, Counts, Suri,
+          <a href="https://arxiv.org/abs/2507.07935" target="_blank" rel="noopener">„Working with AI: Measuring the Applicability of Generative AI to Occupations”</a>
+          (Microsoft Research, 2025), dane
+          <a href="https://github.com/microsoft/working-with-ai" target="_blank" rel="noopener">github.com/microsoft/working-with-ai</a>
+          (plik <code>ai_applicability_scores.csv</code>, wersja v1.1), wartość × 100.</li>
+        <li><b>Oś Y – mediana rocznej płacy</b>:
+          <a href="https://www.bls.gov/oes/current/oes_nat.htm" target="_blank" rel="noopener">BLS Occupational Employment and Wage Statistics (OEWS), May 2025</a>,
+          kraj ogółem, pobrane przez <a href="https://www.bls.gov/developers/" target="_blank" rel="noopener">BLS Public Data API</a>.
+          W danych May 2025 żadna z pokazanych median nie jest ucięta górnym limitem.</li>
+        <li><b>Prognoza i zatrudnienie</b>:
+          <a href="https://www.bls.gov/emp/" target="_blank" rel="noopener">BLS Employment Projections 2025–2035</a>,
+          odczytane z <a href="https://www.onetonline.org/" target="_blank" rel="noopener">O*NET OnLine</a> („Local Trends”, USA).</li>
+        <li><b>Dla porównania</b>: ILO Working Paper 140 (Gmyrek i in., 2025),
+          <a href="https://www.ilo.org/publications/generative-ai-and-jobs-refined-global-index-occupational-exposure" target="_blank" rel="noopener">„Generative AI and Jobs: A Refined Global Index of Occupational Exposure”</a>.
+          Na wykresie nie użyto jego liczb: wszystkie pokazane zawody mają wynik Microsoftu.</li>
+      </ul>
+      <p><b>Co oznacza wynik AI?</b> To nie jest prawdopodobieństwo zwolnienia ani zastąpienia przez AI.
+        Wynik mierzy, jak duża część czynności zawodu (wg O*NET) pokrywa się z tym, w czym ludzie faktycznie korzystali z Bing Copilot
+        i jak skutecznie AI w tym pomagała. Wysoki wynik oznacza duże pole do wspomagania lub automatyzacji części zadań,
+        niski – pracę głównie fizyczną lub bezpośrednią z ludźmi. Najwyższe wyniki w całym zbiorze sięgają ok. 50, dlatego domyślny zakres osi X to 0–55.</p>
+      <p><b>Kolor</b> = średnia z dwóch wartości: wynik AI znormalizowany do zakresu danych oraz odwrócony logarytm płacy.
+        Dane: płace w USA, nie w Polsce. Polskie nazwy zawodów są tłumaczeniami opisowymi, nie kodami polskiej klasyfikacji.
+        Pełny zbiór: <a href="data/zawody-ai.json">data/zawody-ai.json</a>, <a href="data/zawody-ai.csv">data/zawody-ai.csv</a>.</p>
+    </section>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.6/dist/chart.umd.min.js"></script>
+  <script>
+    // Dane: Microsoft Research (AI), BLS OEWS May 2025 (płace), BLS EP 2025–2035 (prognozy)
+    const DANE = [{"soc":"15-1252","en":"Software Developers","pl":"Programista / deweloper oprogramowania","category":"tech","ai_score":27.8,"median_wage":135980,"employment_2025":1717800,"growth_2025_2035":"10%","outlook_pl":"Znacznie szybciej niż średnio"},{"soc":"15-1254","en":"Web Developers","pl":"Web developer","category":"tech","ai_score":35.3,"median_wage":92650,"employment_2025":87400,"growth_2025_2035":"4%","outlook_pl":"Średnio"},{"soc":"15-2051","en":"Data Scientists","pl":"Analityk danych (data scientist)","category":"tech","ai_score":35.7,"median_wage":120230,"employment_2025":275600,"growth_2025_2035":"35%","outlook_pl":"Znacznie szybciej niż średnio"},{"soc":"15-1212","en":"Information Security Analysts","pl":"Specjalista ds. cyberbezpieczeństwa","category":"tech","ai_score":22.2,"median_wage":129180,"employment_2025":192900,"growth_2025_2035":"21%","outlook_pl":"Znacznie szybciej niż średnio"},{"soc":"15-1232","en":"Computer User Support Specialists","pl":"Specjalista wsparcia IT (helpdesk)","category":"tech","ai_score":33.4,"median_wage":61860,"employment_2025":750600,"growth_2025_2035":"-4%","outlook_pl":"Spadek"},{"soc":"15-1251","en":"Computer Programmers","pl":"Programista (koder)","category":"tech","ai_score":31.0,"median_wage":100390,"employment_2025":110800,"growth_2025_2035":"-7%","outlook_pl":"Spadek"},{"soc":"15-2021","en":"Mathematicians","pl":"Matematyk","category":"tech","ai_score":38.6,"median_wage":126710,"employment_2025":2200,"growth_2025_2035":"1%","outlook_pl":"Wolniej niż średnio"},{"soc":"29-1141","en":"Registered Nurses","pl":"Pielęgniarka dyplomowana","category":"health","ai_score":12.2,"median_wage":97550,"employment_2025":3465400,"growth_2025_2035":"6%","outlook_pl":"Szybciej niż średnio"},{"soc":"29-1171","en":"Nurse Practitioners","pl":"Pielęgniarka o zaawansowanej praktyce (NP)","category":"health","ai_score":14.3,"median_wage":132300,"employment_2025":336300,"growth_2025_2035":"41%","outlook_pl":"Znacznie szybciej niż średnio"},{"soc":"29-1215","en":"Family Medicine Physicians","pl":"Lekarz rodzinny","category":"health","ai_score":16.5,"median_wage":244180,"employment_2025":114300,"growth_2025_2035":"3%","outlook_pl":"Średnio"},{"soc":"29-1242","en":"Orthopedic Surgeons, Except Pediatric","pl":"Chirurg ortopeda","category":"health","ai_score":8.4,"median_wage":358550,"employment_2025":15500,"growth_2025_2035":"4%","outlook_pl":"Średnio"},{"soc":"29-1051","en":"Pharmacists","pl":"Farmaceuta","category":"health","ai_score":27.8,"median_wage":140910,"employment_2025":325200,"growth_2025_2035":"5%","outlook_pl":"Szybciej niż średnio"},{"soc":"29-1021","en":"Dentists, General","pl":"Dentysta","category":"health","ai_score":4.6,"median_wage":170950,"employment_2025":141900,"growth_2025_2035":"6%","outlook_pl":"Szybciej niż średnio"},{"soc":"29-1123","en":"Physical Therapists","pl":"Fizjoterapeuta","category":"health","ai_score":17.2,"median_wage":102760,"employment_2025":283700,"growth_2025_2035":"12%","outlook_pl":"Znacznie szybciej niż średnio"},{"soc":"31-1131","en":"Nursing Assistants","pl":"Asystent pielęgniarki / opiekun medyczny","category":"health","ai_score":2.9,"median_wage":42260,"employment_2025":1505900,"growth_2025_2035":"3%","outlook_pl":"Średnio"},{"soc":"43-9021","en":"Data Entry Keyers","pl":"Operator wprowadzania danych","category":"admin","ai_score":31.5,"median_wage":41340,"employment_2025":131800,"growth_2025_2035":"-26%","outlook_pl":"Spadek"},{"soc":"43-4051","en":"Customer Service Representatives","pl":"Konsultant obsługi klienta","category":"admin","ai_score":40.8,"median_wage":44770,"employment_2025":2666000,"growth_2025_2035":"-5%","outlook_pl":"Spadek"},{"soc":"43-3031","en":"Bookkeeping, Accounting, and Auditing Clerks","pl":"Referent ds. księgowości","category":"admin","ai_score":24.4,"median_wage":50670,"employment_2025":1532400,"growth_2025_2035":"-6%","outlook_pl":"Spadek"},{"soc":"43-4171","en":"Receptionists and Information Clerks","pl":"Recepcjonista","category":"admin","ai_score":24.1,"median_wage":38010,"employment_2025":947500,"growth_2025_2035":"-2%","outlook_pl":"Spadek"},{"soc":"43-6014","en":"Secretaries and Administrative Assistants","pl":"Sekretarka / asystent administracyjny","category":"admin","ai_score":25.6,"median_wage":47540,"employment_2025":1889800,"growth_2025_2035":"-6%","outlook_pl":"Spadek"},{"soc":"43-9081","en":"Proofreaders and Copy Markers","pl":"Korektor tekstów","category":"admin","ai_score":36.9,"median_wage":51120,"employment_2025":8500,"growth_2025_2035":"-1%","outlook_pl":"Spadek"},{"soc":"41-2011","en":"Cashiers","pl":"Kasjer","category":"sales","ai_score":29.8,"median_wage":32880,"employment_2025":3106300,"growth_2025_2035":"-7%","outlook_pl":"Spadek"},{"soc":"41-2031","en":"Retail Salespersons","pl":"Sprzedawca w sklepie","category":"sales","ai_score":29.9,"median_wage":35410,"employment_2025":3998100,"growth_2025_2035":"0%","outlook_pl":"Bez zmian lub niewielka zmiana"},{"soc":"41-9041","en":"Telemarketers","pl":"Telemarketer","category":"sales","ai_score":40.4,"median_wage":35450,"employment_2025":60900,"growth_2025_2035":"-21%","outlook_pl":"Spadek"},{"soc":"41-4012","en":"Sales Representatives, Wholesale and Manufacturing","pl":"Przedstawiciel handlowy (hurt, produkcja)","category":"sales","ai_score":30.5,"median_wage":72080,"employment_2025":1279400,"growth_2025_2035":"-1%","outlook_pl":"Spadek"},{"soc":"41-3091","en":"Sales Representatives of Services","pl":"Przedstawiciel handlowy usług","category":"sales","ai_score":44.9,"median_wage":69990,"employment_2025":1272700,"growth_2025_2035":"3%","outlook_pl":"Średnio"},{"soc":"41-3021","en":"Insurance Sales Agents","pl":"Agent ubezpieczeniowy","category":"sales","ai_score":22.8,"median_wage":62280,"employment_2025":572600,"growth_2025_2035":"3%","outlook_pl":"Średnio"},{"soc":"35-3031","en":"Waiters and Waitresses","pl":"Kelner / kelnerka","category":"sales","ai_score":26.1,"median_wage":35230,"employment_2025":2284400,"growth_2025_2035":"2%","outlook_pl":"Wolniej niż średnio"},{"soc":"35-9031","en":"Hosts and Hostesses (Restaurant)","pl":"Hostessa w restauracji","category":"sales","ai_score":30.5,"median_wage":31200,"employment_2025":444200,"growth_2025_2035":"3%","outlook_pl":"Średnio"},{"soc":"35-2014","en":"Cooks, Restaurant","pl":"Kucharz","category":"sales","ai_score":17.2,"median_wage":37390,"employment_2025":1417500,"growth_2025_2035":"12%","outlook_pl":"Znacznie szybciej niż średnio"},{"soc":"35-9021","en":"Dishwashers","pl":"Pomywacz","category":"sales","ai_score":1.8,"median_wage":34810,"employment_2025":480400,"growth_2025_2035":"-1%","outlook_pl":"Spadek"},{"soc":"37-2011","en":"Janitors and Cleaners","pl":"Sprzątacz / woźny","category":"sales","ai_score":10.8,"median_wage":36840,"employment_2025":2432600,"growth_2025_2035":"2%","outlook_pl":"Wolniej niż średnio"},{"soc":"11-1011","en":"Chief Executives","pl":"Prezes / dyrektor generalny (CEO)","category":"mgmt","ai_score":15.6,"median_wage":213990,"employment_2025":291600,"growth_2025_2035":"3%","outlook_pl":"Średnio"},{"soc":"11-1021","en":"General and Operations Managers","pl":"Dyrektor operacyjny / menedżer ogólny","category":"mgmt","ai_score":11.0,"median_wage":105770,"employment_2025":3599000,"growth_2025_2035":"5%","outlook_pl":"Szybciej niż średnio"},{"soc":"11-3031","en":"Financial Managers","pl":"Dyrektor finansowy","category":"mgmt","ai_score":14.9,"median_wage":166570,"employment_2025":879700,"growth_2025_2035":"10%","outlook_pl":"Znacznie szybciej niż średnio"},{"soc":"11-2021","en":"Marketing Managers","pl":"Kierownik marketingu","category":"mgmt","ai_score":18.9,"median_wage":166790,"employment_2025":421600,"growth_2025_2035":"7%","outlook_pl":"Znacznie szybciej niż średnio"},{"soc":"11-3021","en":"Computer and Information Systems Managers","pl":"Kierownik IT","category":"mgmt","ai_score":15.2,"median_wage":175140,"employment_2025":685800,"growth_2025_2035":"16%","outlook_pl":"Znacznie szybciej niż średnio"},{"soc":"11-9021","en":"Construction Managers","pl":"Kierownik budowy","category":"mgmt","ai_score":14.5,"median_wage":114990,"employment_2025":609100,"growth_2025_2035":"9%","outlook_pl":"Znacznie szybciej niż średnio"},{"soc":"11-9111","en":"Medical and Health Services Managers","pl":"Kierownik placówki medycznej","category":"mgmt","ai_score":16.3,"median_wage":123860,"employment_2025":640400,"growth_2025_2035":"24%","outlook_pl":"Znacznie szybciej niż średnio"},{"soc":"13-2011","en":"Accountants and Auditors","pl":"Księgowy / audytor","category":"finlegal","ai_score":19.5,"median_wage":83680,"employment_2025":1595200,"growth_2025_2035":"5%","outlook_pl":"Szybciej niż średnio"},{"soc":"13-2051","en":"Financial and Investment Analysts","pl":"Analityk finansowy","category":"finlegal","ai_score":27.8,"median_wage":102740,"employment_2025":377200,"growth_2025_2035":"7%","outlook_pl":"Znacznie szybciej niż średnio"},{"soc":"13-2052","en":"Personal Financial Advisors","pl":"Doradca finansowy","category":"finlegal","ai_score":35.5,"median_wage":105070,"employment_2025":299400,"growth_2025_2035":"1%","outlook_pl":"Wolniej niż średnio"},{"soc":"13-2053","en":"Insurance Underwriters","pl":"Underwriter (ocena ryzyka ubezpieczeń)","category":"finlegal","ai_score":16.1,"median_wage":81370,"employment_2025":125600,"growth_2025_2035":"-4%","outlook_pl":"Spadek"},{"soc":"13-1161","en":"Market Research Analysts and Marketing Specialists","pl":"Analityk rynku / specjalista marketingu","category":"finlegal","ai_score":35.0,"median_wage":78760,"employment_2025":952700,"growth_2025_2035":"7%","outlook_pl":"Znacznie szybciej niż średnio"},{"soc":"19-3011","en":"Economists","pl":"Ekonomista","category":"finlegal","ai_score":32.8,"median_wage":124720,"employment_2025":18600,"growth_2025_2035":"5%","outlook_pl":"Szybciej niż średnio"},{"soc":"23-1011","en":"Lawyers","pl":"Prawnik","category":"finlegal","ai_score":18.0,"median_wage":159670,"employment_2025":863700,"growth_2025_2035":"5%","outlook_pl":"Szybciej niż średnio"},{"soc":"23-2011","en":"Paralegals and Legal Assistants","pl":"Asystent prawny (paralegal)","category":"finlegal","ai_score":5.7,"median_wage":62890,"employment_2025":404900,"growth_2025_2035":"0%","outlook_pl":"Bez zmian lub niewielka zmiana"},{"soc":"27-3091","en":"Interpreters and Translators","pl":"Tłumacz","category":"creative","ai_score":49.2,"median_wage":60170,"employment_2025":73900,"growth_2025_2035":"2%","outlook_pl":"Wolniej niż średnio"},{"soc":"27-3043","en":"Writers and Authors","pl":"Pisarz / autor","category":"creative","ai_score":45.4,"median_wage":76910,"employment_2025":140300,"growth_2025_2035":"0%","outlook_pl":"Bez zmian lub niewielka zmiana"},{"soc":"27-3042","en":"Technical Writers","pl":"Redaktor techniczny (technical writer)","category":"creative","ai_score":37.3,"median_wage":90390,"employment_2025":46400,"growth_2025_2035":"1%","outlook_pl":"Wolniej niż średnio"},{"soc":"27-3041","en":"Editors","pl":"Redaktor","category":"creative","ai_score":36.7,"median_wage":77920,"employment_2025":105000,"growth_2025_2035":"-1%","outlook_pl":"Spadek"},{"soc":"27-3023","en":"News Analysts, Reporters, and Journalists","pl":"Dziennikarz / reporter","category":"creative","ai_score":38.3,"median_wage":62200,"employment_2025":47100,"growth_2025_2035":"-6%","outlook_pl":"Spadek"},{"soc":"27-3031","en":"Public Relations Specialists","pl":"Specjalista PR","category":"creative","ai_score":36.5,"median_wage":74750,"employment_2025":314500,"growth_2025_2035":"2%","outlook_pl":"Wolniej niż średnio"},{"soc":"27-1024","en":"Graphic Designers","pl":"Grafik","category":"creative","ai_score":22.8,"median_wage":62960,"employment_2025":253100,"growth_2025_2035":"-2%","outlook_pl":"Spadek"},{"soc":"19-3093","en":"Historians","pl":"Historyk","category":"creative","ai_score":46.2,"median_wage":76750,"employment_2025":3800,"growth_2025_2035":"3%","outlook_pl":"Średnio"},{"soc":"25-2021","en":"Elementary School Teachers","pl":"Nauczyciel szkoły podstawowej","category":"edu","ai_score":18.9,"median_wage":63970,"employment_2025":1419300,"growth_2025_2035":"0%","outlook_pl":"Bez zmian lub niewielka zmiana"},{"soc":"25-2031","en":"Secondary School Teachers","pl":"Nauczyciel szkoły średniej","category":"edu","ai_score":17.6,"median_wage":72040,"employment_2025":1087500,"growth_2025_2035":"0%","outlook_pl":"Bez zmian lub niewielka zmiana"},{"soc":"47-2061","en":"Construction Laborers","pl":"Robotnik budowlany","category":"trades","ai_score":3.0,"median_wage":47120,"employment_2025":1489300,"growth_2025_2035":"7%","outlook_pl":"Znacznie szybciej niż średnio"},{"soc":"47-2111","en":"Electricians","pl":"Elektryk","category":"trades","ai_score":15.1,"median_wage":63190,"employment_2025":821000,"growth_2025_2035":"9%","outlook_pl":"Znacznie szybciej niż średnio"},{"soc":"47-2152","en":"Plumbers, Pipefitters, and Steamfitters","pl":"Hydraulik","category":"trades","ai_score":7.4,"median_wage":63800,"employment_2025":510600,"growth_2025_2035":"7%","outlook_pl":"Znacznie szybciej niż średnio"},{"soc":"47-2031","en":"Carpenters","pl":"Cieśla / stolarz budowlany","category":"trades","ai_score":5.6,"median_wage":60580,"employment_2025":889700,"growth_2025_2035":"4%","outlook_pl":"Średnio"},{"soc":"47-2181","en":"Roofers","pl":"Dekarz","category":"trades","ai_score":0.9,"median_wage":55440,"employment_2025":166900,"growth_2025_2035":"5%","outlook_pl":"Szybciej niż średnio"},{"soc":"49-3023","en":"Automotive Service Technicians and Mechanics","pl":"Mechanik samochodowy","category":"trades","ai_score":12.4,"median_wage":50620,"employment_2025":825800,"growth_2025_2035":"5%","outlook_pl":"Szybciej niż średnio"},{"soc":"53-3032","en":"Heavy and Tractor-Trailer Truck Drivers","pl":"Kierowca ciężarówki","category":"trades","ai_score":13.8,"median_wage":58640,"employment_2025":2221200,"growth_2025_2035":"4%","outlook_pl":"Średnio"},{"soc":"33-3051","en":"Police and Sheriff's Patrol Officers","pl":"Policjant","category":"public","ai_score":14.3,"median_wage":76210,"employment_2025":693200,"growth_2025_2035":"4%","outlook_pl":"Średnio"},{"soc":"33-2011","en":"Firefighters","pl":"Strażak","category":"public","ai_score":7.0,"median_wage":59280,"employment_2025":355300,"growth_2025_2035":"4%","outlook_pl":"Średnio"}];
+
+    const KATEGORIE = {
+      tech: "Technologia / IT",
+      health: "Ochrona zdrowia",
+      admin: "Administracja / biuro",
+      trades: "Rzemiosło / budowa / transport",
+      mgmt: "Zarządzanie",
+      sales: "Sprzedaż / usługi",
+      finlegal: "Finanse / prawo / biznes",
+      creative: "Media / kreatywne",
+      edu: "Edukacja",
+      public: "Służby publiczne"
+    };
+
+    // Zawody z podpisem na wykresie
+    const PODPISY = new Set(["15-1252", "15-2051", "23-1011", "27-3091", "27-3043", "41-9041", "41-2011",
+      "47-2181", "29-1242", "29-1215", "29-1141", "43-4051", "35-9021", "11-1011", "19-3093", "47-2061",
+      "43-9021", "23-2011", "15-2021"]);
+
+    const usd = new Intl.NumberFormat("pl-PL", { style: "currency", currency: "USD", maximumFractionDigits: 0 });
+    const liczba = new Intl.NumberFormat("pl-PL");
+    const ulamek = new Intl.NumberFormat("pl-PL", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+
+    // Kolor: 0 = bezpieczny (zielony), 1 = narażony (czerwony)
+    const aiMin = Math.min(...DANE.map(d => d.ai_score));
+    const aiMax = Math.max(...DANE.map(d => d.ai_score));
+    const lwMin = Math.log(Math.min(...DANE.map(d => d.median_wage)));
+    const lwMax = Math.log(Math.max(...DANE.map(d => d.median_wage)));
+    function ryzyko(d) {
+      const a = (d.ai_score - aiMin) / (aiMax - aiMin);
+      const w = (Math.log(d.median_wage) - lwMin) / (lwMax - lwMin);
+      return (a + (1 - w)) / 2;
+    }
+    function kolor(d, alfa) {
+      const r = ryzyko(d);
+      const hue = 130 - 130 * r;
+      const sat = 65 + 15 * Math.sin(Math.PI * r);
+      return `hsla(${hue.toFixed(0)}, ${sat.toFixed(0)}%, ${r > 0.4 && r < 0.65 ? 50 : 52}%, ${alfa})`;
+    }
+    const empMax = Math.max(...DANE.map(d => d.employment_2025));
+    function promien(d) {
+      const skala = wykres && waski(wykres) ? 0.65 : 1;
+      if (!stan.rozmiar) return 6 * skala;
+      return (3.5 + 11 * Math.sqrt(d.employment_2025 / empMax)) * skala;
+    }
+    function krotko(d) { return d.pl.split(" / ")[0].replace(/ \(.*\)$/, ""); }
+
+    const stan = {
+      szukaj: "",
+      kategorie: new Set(Object.keys(KATEGORIE)),
+      log: true,
+      xPelne: false,
+      etykiety: true,
+      rozmiar: true,
+      sort: { klucz: "ai_score", malejaco: true }
+    };
+
+    function bezAkcentow(s) { return s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/ł/g, "l").replace(/Ł/g, "L").toLowerCase(); }
+    function widoczne() {
+      const q = bezAkcentow(stan.szukaj.trim());
+      return DANE.filter(d => stan.kategorie.has(d.category) &&
+        (!q || bezAkcentow(d.pl + " " + d.en + " " + d.soc).includes(q)));
+    }
+
+    // Podpisy przy wybranych punktach
+    const wtyczkaPodpisy = {
+      id: "podpisy",
+      afterDatasetsDraw(chart) {
+        if (!stan.etykiety) return;
+        const meta = chart.getDatasetMeta(0);
+        const ctx = chart.ctx;
+        const area = chart.chartArea;
+        const wasko = chart.width < 560;
+        ctx.save();
+        ctx.font = (wasko ? "10px" : "12px") + " system-ui, sans-serif";
+        ctx.textBaseline = "middle";
+        const pokaz = stan.szukaj.trim() !== "";
+        const zajete = [];
+        // najpierw zarezerwuj miejsce na wszystkie punkty, żeby podpisy ich nie zasłaniały
+        meta.data.forEach(pt => { const r = pt.options.radius || 5; zajete.push({ x1: pt.x - r, x2: pt.x + r, y1: pt.y - r, y2: pt.y + r, pt }); });
+        meta.data.forEach((pt, i) => {
+          const d = chart.data.datasets[0].data[i].d;
+          if (!pokaz && !PODPISY.has(d.soc)) return;
+          if (wasko && !pokaz && !["15-1252", "23-1011", "27-3091", "41-2011", "29-1242", "47-2181", "43-4051", "11-1011", "35-9021"].includes(d.soc)) return;
+          const tekst = krotko(d);
+          const szer = ctx.measureText(tekst).width + 4;
+          const wys = wasko ? 14 : 16;
+          const r = pt.options.radius || 5;
+          // kandydaci: prawo, lewo, nad, pod
+          const opcje = [
+            { x1: pt.x + r + 3, y1: pt.y - wys / 2 },
+            { x1: pt.x - r - 3 - szer, y1: pt.y - wys / 2 },
+            { x1: pt.x - szer / 2, y1: pt.y - r - 2 - wys },
+            { x1: pt.x - szer / 2, y1: pt.y + r + 2 }
+          ].map(o => ({ x1: o.x1, y1: o.y1, x2: o.x1 + szer, y2: o.y1 + wys }));
+          const inne = zajete.filter(z => z.pt !== pt);
+          const b = opcje.find(o => !(o.x1 < area.left || o.x2 > area.right || o.y1 < area.top || o.y2 > area.bottom ||
+            inne.some(z => o.x1 < z.x2 && o.x2 > z.x1 && o.y1 < z.y2 && o.y2 > z.y1)));
+          if (!b) return;
+          zajete.push(b);
+          ctx.fillStyle = "rgba(15,20,26,0.75)";
+          ctx.fillRect(b.x1, b.y1, szer, wys);
+          ctx.fillStyle = "#e4e9ef";
+          ctx.textAlign = "left";
+          ctx.fillText(tekst, b.x1 + 2, b.y1 + wys / 2);
+        });
+        ctx.restore();
+      }
+    };
+
+    function waski(chart) { return chart.width < 560; }
+
+    // Opis zawodu (te same linie co w dymku)
+    function linieOpisu(d) {
+      const wzrost = d.growth_2025_2035.startsWith("-") ? d.growth_2025_2035 : "+" + d.growth_2025_2035;
+      return [
+        d.en + "  (SOC " + d.soc + ")",
+        "Wynik AI: " + ulamek.format(d.ai_score) + " / 100",
+        "Mediana płacy: " + usd.format(d.median_wage) + " / rok",
+        "Zatrudnienie 2025: " + liczba.format(d.employment_2025),
+        "Prognoza 2025–35: " + wzrost + " (" + d.outlook_pl + ")",
+        "Kategoria: " + KATEGORIE[d.category]
+      ];
+    }
+    function pokazSzczegoly(d) {
+      const box = document.getElementById("szczegoly");
+      if (!waski(wykres)) { box.hidden = true; return; }
+      box.hidden = false;
+      box.innerHTML = "";
+      const tytul = document.createElement("b");
+      tytul.textContent = d.pl;
+      box.appendChild(tytul);
+      linieOpisu(d).forEach(l => { const div = document.createElement("div"); div.textContent = l; box.appendChild(div); });
+    }
+    // Krótsze opisy osi na wąskim ekranie
+    function ustawOsie(chart) {
+      const w = waski(chart);
+      const s = chart.options.scales;
+      s.x.title.text = w ? "Wynik AI (0–100) →" : "Przydatność / ekspozycja na AI (Microsoft, 0–100) →  bardziej narażone";
+      s.y.title.text = w ? "Mediana płacy USD" : "Mediana rocznej płacy w USA (BLS, maj 2025)";
+      s.x.ticks.maxRotation = 0;
+      s.x.ticks.stepSize = stan.xPelne ? (w ? 20 : 10) : (w ? 10 : 5);
+    }
+
+    const TICKI_LOG = [30000, 40000, 50000, 70000, 100000, 150000, 200000, 300000, 400000];
+
+    let wykres = null;
+    wykres = new Chart(document.getElementById("wykres"), {
+      type: "scatter",
+      data: { datasets: [{ data: [], pointBorderWidth: 1 }] },
+      plugins: [wtyczkaPodpisy],
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        animation: { duration: 250 },
+        interaction: { mode: "nearest", intersect: true },
+        onHover: (e, el, chart) => { if (waski(chart) && el.length) pokazSzczegoly(chart.data.datasets[0].data[el[0].index].d); },
+        onClick: (e, el, chart) => { if (el.length) pokazSzczegoly(chart.data.datasets[0].data[el[0].index].d); },
+        onResize: chart => ustawOsie(chart),
+        layout: { padding: { right: 8, top: 6 } },
+        elements: {
+          point: {
+            radius: ctx => ctx.raw ? promien(ctx.raw.d) : 5,
+            hoverRadius: ctx => ctx.raw ? promien(ctx.raw.d) + 3 : 8,
+            backgroundColor: ctx => ctx.raw ? kolor(ctx.raw.d, 0.78) : "#888",
+            borderColor: ctx => ctx.raw ? kolor(ctx.raw.d, 1) : "#888",
+            hitRadius: 6
+          }
+        },
+        scales: {
+          x: {
+            type: "linear", min: 0, max: 55,
+            title: { display: true, text: "Przydatność / ekspozycja na AI (Microsoft, 0–100) →  bardziej narażone", color: "#a9b6c3" },
+            grid: { color: "rgba(255,255,255,0.07)" },
+            ticks: { color: "#a9b6c3", stepSize: 5 }
+          },
+          y: {
+            type: "logarithmic", min: 28000, max: 400000,
+            title: { display: true, text: "Mediana rocznej płacy w USA (BLS, maj 2025)", color: "#a9b6c3" },
+            grid: { color: "rgba(255,255,255,0.07)" },
+            ticks: { color: "#a9b6c3", callback: v => "$" + Math.round(v / 1000) + "k" },
+            afterBuildTicks: axis => { if (stan.log) axis.ticks = TICKI_LOG.map(v => ({ value: v })); }
+          }
+        },
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            enabled: ctx => !waski(ctx.chart),
+            backgroundColor: "rgba(13,18,24,0.96)",
+            borderColor: "#33445a",
+            borderWidth: 1,
+            padding: 10,
+            titleFont: { size: 14 },
+            bodySpacing: 3,
+            displayColors: false,
+            callbacks: {
+              title: items => items[0].raw.d.pl,
+              label: item => linieOpisu(item.raw.d),
+              footer: () => "Źródła: Microsoft Research (AI), BLS OEWS May 2025, BLS EP"
+            },
+            footerColor: "#7f8ea0",
+            footerFont: { size: 11, weight: "normal" }
+          }
+        }
+      }
+    });
+
+    function rysujChipy() {
+      const box = document.getElementById("kategorie");
+      box.innerHTML = "";
+      Object.entries(KATEGORIE).forEach(([klucz, nazwa]) => {
+        const ile = DANE.filter(d => d.category === klucz).length;
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "chip";
+        b.textContent = nazwa + " (" + ile + ")";
+        b.setAttribute("aria-pressed", stan.kategorie.has(klucz));
+        b.addEventListener("click", () => {
+          if (stan.kategorie.has(klucz)) stan.kategorie.delete(klucz); else stan.kategorie.add(klucz);
+          odswiez();
+        });
+        box.appendChild(b);
+      });
+    }
+
+    function wartoscSort(d, k) {
+      if (k === "growth") return parseFloat(d.growth_2025_2035);
+      return d[k];
+    }
+
+    function rysujTabele(lista) {
+      const { klucz, malejaco } = stan.sort;
+      const posort = [...lista].sort((a, b) => {
+        const va = wartoscSort(a, klucz), vb = wartoscSort(b, klucz);
+        const w = typeof va === "string" ? va.localeCompare(vb, "pl") : va - vb;
+        return malejaco ? -w : w;
+      });
+      const tb = document.getElementById("wiersze");
+      tb.innerHTML = "";
+      posort.forEach(d => {
+        const tr = document.createElement("tr");
+        const wzrost = d.growth_2025_2035.startsWith("-") ? d.growth_2025_2035.replace("-", "−") : "+" + d.growth_2025_2035;
+        tr.innerHTML =
+          `<td><span class="kropka" style="background:${kolor(d, 1)}"></span>${d.pl}<div class="en">${d.en}</div></td>` +
+          `<td class="num">${ulamek.format(d.ai_score)}</td>` +
+          `<td class="num">${usd.format(d.median_wage)}</td>` +
+          `<td class="num ukryj-waskie">${wzrost}</td>` +
+          `<td class="num ukryj-waskie">${liczba.format(d.employment_2025)}</td>`;
+        tr.addEventListener("click", () => pokazNaWykresie(d.soc));
+        tb.appendChild(tr);
+      });
+    }
+
+    function pokazNaWykresie(soc) {
+      const idx = wykres.data.datasets[0].data.findIndex(p => p.d.soc === soc);
+      if (idx < 0) return;
+      const el = wykres.getDatasetMeta(0).data[idx];
+      wykres.setActiveElements([{ datasetIndex: 0, index: idx }]);
+      wykres.tooltip.setActiveElements([{ datasetIndex: 0, index: idx }], { x: el.x, y: el.y });
+      wykres.update();
+      pokazSzczegoly(DANE.find(x => x.soc === soc));
+      document.getElementById("wykres").scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+
+    function odswiez() {
+      const lista = widoczne();
+      wykres.data.datasets[0].data = lista.map(d => ({ x: d.ai_score, y: d.median_wage, d }));
+      const y = wykres.options.scales.y;
+      if (stan.log) { y.type = "logarithmic"; y.min = 28000; y.max = 400000; }
+      else { y.type = "linear"; y.min = 0; y.max = 380000; y.ticks.stepSize = 50000; }
+      wykres.options.scales.x.max = stan.xPelne ? 100 : 55;
+      ustawOsie(wykres);
+      document.getElementById("szczegoly").hidden = true;
+      wykres.setActiveElements([]);
+      wykres.tooltip.setActiveElements([], { x: 0, y: 0 });
+      wykres.update();
+      document.getElementById("licznik").textContent = "Widoczne zawody: " + lista.length + " z " + DANE.length;
+      document.getElementById("licznik2").textContent = "(" + lista.length + ")";
+      document.getElementById("skala-log").setAttribute("aria-pressed", stan.log);
+      document.getElementById("skala-lin").setAttribute("aria-pressed", !stan.log);
+      document.getElementById("x-wasko").setAttribute("aria-pressed", !stan.xPelne);
+      document.getElementById("x-pelne").setAttribute("aria-pressed", stan.xPelne);
+      rysujChipy();
+      rysujTabele(lista);
+    }
+
+    document.getElementById("szukaj").addEventListener("input", e => { stan.szukaj = e.target.value; odswiez(); });
+    document.getElementById("skala-log").addEventListener("click", () => { stan.log = true; odswiez(); });
+    document.getElementById("skala-lin").addEventListener("click", () => { stan.log = false; odswiez(); });
+    document.getElementById("x-wasko").addEventListener("click", () => { stan.xPelne = false; odswiez(); });
+    document.getElementById("x-pelne").addEventListener("click", () => { stan.xPelne = true; odswiez(); });
+    document.getElementById("etykiety").addEventListener("change", e => { stan.etykiety = e.target.checked; wykres.update(); });
+    document.getElementById("rozmiar").addEventListener("change", e => { stan.rozmiar = e.target.checked; wykres.update(); });
+    document.getElementById("wszystkie").addEventListener("click", () => { stan.kategorie = new Set(Object.keys(KATEGORIE)); odswiez(); });
+    document.getElementById("zadne").addEventListener("click", () => { stan.kategorie.clear(); odswiez(); });
+    document.querySelectorAll("th[data-sort]").forEach(th => {
+      th.addEventListener("click", () => {
+        const k = th.dataset.sort;
+        if (stan.sort.klucz === k) stan.sort.malejaco = !stan.sort.malejaco;
+        else stan.sort = { klucz: k, malejaco: k !== "pl" };
+        rysujTabele(widoczne());
+      });
+    });
+
+    odswiez();
+  </script>
+</body>
+</html>
