@@ -137,6 +137,37 @@
       .tabela table.prog td.tekst-kol::before { display: block; margin-bottom: 2px; }
       .tabela table.prog td.n { white-space: normal; }
     }
+
+    /* ---- Fear & Greed Index ---- */
+    .fng-uklad { display: grid; grid-template-columns: 320px minmax(0, 1fr); gap: 14px; align-items: stretch; }
+    .fng-karta { background: var(--tlo-wew); border: 1px solid var(--obramowanie); border-radius: 12px; padding: 12px; display: flex; flex-direction: column; align-items: center; min-width: 0; }
+    .fng-miernik { position: relative; width: 100%; max-width: 260px; }
+    .fng-miernik svg { width: 100%; height: auto; display: block; }
+    .fng-tick { fill: var(--tekst-slaby); font-size: 11px; }
+    .fng-srodek { position: absolute; left: 0; right: 0; top: 44%; text-align: center; pointer-events: none; }
+    .fng-miernik svg { overflow: visible; }
+    .fng-liczba { font-size: 3rem; font-weight: 750; line-height: 1; font-variant-numeric: tabular-nums; }
+    .fng-lab { font-size: 1.15rem; font-weight: 650; margin-top: 6px; }
+    .fng-lab-pl { font-size: 0.92rem; color: var(--tekst-stlumiony); margin-top: 2px; }
+    .fng-data { font-size: 0.8rem; color: var(--tekst-slaby); margin-top: 4px; }
+    .fng-poprz { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; width: 100%; margin-top: 12px; }
+    .fng-poprz > div { background: var(--tlo-karta); border: 1px solid var(--obramowanie); border-radius: 10px; padding: 6px 6px; text-align: center; min-width: 0; }
+    .fng-poprz .e { font-size: 0.72rem; color: var(--tekst-slaby); text-transform: uppercase; letter-spacing: 0.04em; }
+    .fng-poprz .v { font-size: 0.9rem; margin-top: 2px; line-height: 1.25; }
+    .fng-poprz .v b { font-size: 1.1rem; }
+    .fng-poprz .v span { display: block; font-size: 0.76rem; color: var(--tekst-tresc); }
+    .fng-poprz .d { font-size: 0.7rem; color: var(--tekst-slaby); margin-top: 2px; }
+    .fng-prawa { display: flex; flex-direction: column; min-width: 0; }
+    .fng-ster { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; margin-bottom: 8px; }
+    .fng-legenda { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 0.8rem; color: var(--tekst-stlumiony); margin-top: 6px; }
+    .fng-legenda i { width: 11px; height: 11px; border-radius: 3px; display: inline-block; margin-right: 5px; vertical-align: -1px; }
+    #fng-wykres-box { position: relative; flex: 1; min-height: 320px; }
+    .fng-status { font-size: 0.83rem; color: var(--tekst-stlumiony); margin-top: 8px; }
+    .fng-status.uwag { color: #ffb86b; }
+    .fng-kredyt { font-size: 0.82rem; color: var(--tekst-stlumiony); margin: 6px 0 0; }
+    .fng-kredyt a { color: var(--akcent-jasny); }
+    @media (max-width: 1000px) { .fng-uklad { grid-template-columns: minmax(0, 1fr); } }
+    @media (max-width: 520px) { .fng-liczba { font-size: 2.5rem; } #fng-wykres-box { min-height: 280px; } }
   </style>
 </head>
 <body>
@@ -250,6 +281,53 @@
     </section>
 
 
+
+    <section class="karta" id="fng" aria-label="Crypto Fear &amp; Greed Index">
+      <h2>Crypto Fear &amp; Greed Index</h2>
+      <div class="fng-uklad">
+        <div class="fng-karta">
+          <div class="fng-miernik">
+            <svg id="fng-gauge" viewBox="0 0 260 150" role="img" aria-label="Miernik Fear &amp; Greed Index"></svg>
+            <div class="fng-srodek">
+              <div class="fng-liczba" id="fng-val">–</div>
+              
+            </div>
+          </div>
+          <div class="fng-lab" id="fng-lab">…</div>
+          <div class="fng-lab-pl" id="fng-lab-pl"></div>
+          <div class="fng-data" id="fng-data"></div>
+          <div class="fng-poprz">
+            <div id="fng-wcz"><div class="e">Wczoraj</div><div class="v">–</div><div class="d"></div></div>
+            <div id="fng-7"><div class="e">7 dni temu</div><div class="v">–</div><div class="d"></div></div>
+            <div id="fng-30"><div class="e">30 dni temu</div><div class="v">–</div><div class="d"></div></div>
+          </div>
+        </div>
+        <div class="fng-prawa">
+          <div class="fng-ster">
+            <div class="grupa"><span class="opis">Zakres</span>
+              <div class="przelacznik" id="fng-zakres">
+                <button type="button" data-v="30" aria-pressed="false">30 dni</button>
+                <button type="button" data-v="90" aria-pressed="true">90 dni</button>
+                <button type="button" data-v="365" aria-pressed="false">1 rok</button>
+                <button type="button" data-v="all" aria-pressed="false">Wszystko</button>
+              </div>
+            </div>
+            <label class="check"><input type="checkbox" id="fng-btc" checked><span class="linia" style="color:#f7931a"></span>Kurs BTC/USD (prawa oś)</label>
+          </div>
+          <div id="fng-wykres-box"><canvas id="fng-chart" aria-label="Wykres historyczny Crypto Fear &amp; Greed Index" role="img"></canvas></div>
+          <div class="fng-legenda">
+            <span><i style="background:#e5484d"></i>Extreme Fear · skrajny strach (0–25)</span>
+            <span><i style="background:#f28c28"></i>Fear · strach (26–46)</span>
+            <span><i style="background:#e8c547"></i>Neutral · neutralny (47–54)</span>
+            <span><i style="background:#8bc34a"></i>Greed · chciwość (55–75)</span>
+            <span><i style="background:#2ecc71"></i>Extreme Greed · skrajna chciwość (76–100)</span>
+          </div>
+        </div>
+      </div>
+      <div class="fng-status" id="fng-status">Wczytywanie danych…</div>
+      <p class="fng-kredyt">Źródło danych: <a href="https://alternative.me/crypto/fear-and-greed-index/" target="_blank" rel="noopener">Alternative.me – Crypto Fear &amp; Greed Index</a>. Indeks (0–100) zbiera nastroje rynku kryptowalut z kilku źródeł; opis poziomu pochodzi z API (<code>value_classification</code>). Odświeżanie co 15 min; jeśli API jest niedostępne, strona pokazuje zapisaną kopię <code>data/btc-fng.json</code>.</p>
+    </section>
+
     <section class="karta tekst prog-sekcja" id="prognozy" aria-label="Prognozy ceny BTC" hidden>
       <h2>Prognozy ceny BTC: 1 miesiąc – 3 lata</h2>
       <div class="prog-uwaga" id="prog-uwaga"></div>
@@ -307,5 +385,6 @@
   <script src="https://cdn.jsdelivr.net/npm/hammerjs@2.0.8/hammer.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-zoom@2.0.1/dist/chartjs-plugin-zoom.min.js"></script>
   <script src="bitcoin.js"></script>
+  <script src="btc-fng.js"></script>
 </body>
 </html>
