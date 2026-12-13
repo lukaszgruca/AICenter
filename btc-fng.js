@@ -223,6 +223,9 @@
     }
     pokazAktualny(); pokazStatus();
     if (!chart) stworzWykres(); else odswiezWykres();
+    // wspólne dane dla głównego wykresu kursu (bitcoin.js) – jedno pobranie z API
+    if (!window.__fng) window.__fng = { get fng() { return fng; }, get stan() { return stan; }, odswiez, kolor, PL };
+    document.dispatchEvent(new CustomEvent('fng-dane', { detail: { fng, zrodlo: stan.zrodlo } }));
   }
 
   function sterowanie() {
@@ -242,7 +245,7 @@
     await odswiez();
     setInterval(odswiez, ODSTEP);
     document.addEventListener('visibilitychange', () => { if (!document.hidden && stan.pobrano && Date.now() - stan.pobrano.getTime() > ODSTEP) odswiez(); });
-    window.__fng = { get fng() { return fng; }, get stan() { return stan; }, odswiez };
+    window.__fng = { get fng() { return fng; }, get stan() { return stan; }, odswiez, kolor, PL };
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();

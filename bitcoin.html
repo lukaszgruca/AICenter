@@ -153,6 +153,7 @@
     .fng-poprz { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; width: 100%; margin-top: 12px; }
     .fng-poprz > div { background: var(--tlo-karta); border: 1px solid var(--obramowanie); border-radius: 10px; padding: 6px 6px; text-align: center; min-width: 0; }
     .fng-poprz .e { font-size: 0.72rem; color: var(--tekst-slaby); text-transform: uppercase; letter-spacing: 0.04em; }
+    .fng-linia-probka { border-top: 0 !important; height: 3px !important; border-radius: 2px; background: linear-gradient(90deg, #e5484d 0 25%, #f28c28 25% 46%, #e8c547 46% 55%, #8bc34a 55% 75%, #2ecc71 75% 100%); }
     .fng-poprz .v { font-size: 0.9rem; margin-top: 2px; line-height: 1.25; }
     .fng-poprz .v b { font-size: 1.1rem; }
     .fng-poprz .v span { display: block; font-size: 0.76rem; color: var(--tekst-tresc); }
@@ -167,6 +168,7 @@
     .fng-kredyt { font-size: 0.82rem; color: var(--tekst-stlumiony); margin: 6px 0 0; }
     .fng-kredyt a { color: var(--akcent-jasny); }
     @media (max-width: 1000px) { .fng-uklad { grid-template-columns: minmax(0, 1fr); } }
+    @media (max-width: 520px) { .fng-poprz .e { font-size: 0.64rem; letter-spacing: 0; white-space: nowrap; } }
     @media (max-width: 520px) { .fng-liczba { font-size: 2.5rem; } #fng-wykres-box { min-height: 280px; } }
   </style>
 </head>
@@ -256,6 +258,7 @@
         <button type="button" class="maly" id="reset">Resetuj zoom</button>
         <label class="check"><input type="checkbox" id="pok-wma" checked><span class="linia" style="color:#8fc1ff"></span>200WMA</label>
         <label class="check"><input type="checkbox" id="pok-rp" checked><span class="linia" style="color:#c79bff;border-top-style:dashed"></span>Realized price</label>
+        <label class="check" id="lab-fng"><input type="checkbox" id="pok-fng" checked><span class="linia fng-linia-probka"></span>Fear &amp; Greed</label>
         <label class="check prog" id="lab-prog" hidden><input type="checkbox" id="pok-prog" checked><span class="linia" style="color:#ffd166;border-top-style:dashed"></span>Prognozy</label>
       </div>
       <div class="sterowanie">

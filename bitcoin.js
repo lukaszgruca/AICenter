@@ -425,6 +425,58 @@
 
   function zdarzenieZ(item) { return zdarzenia[item.raw.id]; }
 
+  // ================= FEAR & GREED na głównym wykresie (dane z btc-fng.js, zdarzenie 'fng-dane') =================
+  let fngDane = [];   // [{x, v, c}]
+  const FNG_PASMA = [
+    { od: 0, do: 26, k: '#e5484d' }, { od: 26, do: 47, k: '#f28c28' }, { od: 47, do: 55, k: '#e8c547' },
+    { od: 55, do: 76, k: '#8bc34a' }, { od: 76, do: 100, k: '#2ecc71' }
+  ];
+  const FNG_PL = { 'Extreme Fear': 'skrajny strach', 'Fear': 'strach', 'Neutral': 'neutralny', 'Greed': 'chciwość', 'Extreme Greed': 'skrajna chciwość' };
+  function fngKolor(v) { for (const p of FNG_PASMA) if (v < p.do) return p.k; return FNG_PASMA[4].k; }
+  function fngIdx() { return chart ? chart.data.datasets.findIndex((d) => d.fng) : -1; }
+  function fngWidoczny() { const cb = $('pok-fng'); return !!(cb && cb.checked && fngDane.length); }
+  function fngDataset() {
+    return {
+      type: 'line', fng: true, label: 'Fear & Greed', yAxisID: 'yf', parsing: false, normalized: true,
+      data: fngDane.map((p) => ({ x: p.x, y: p.v, c: p.c })),
+      borderColor: '#a9b6c3', borderWidth: 1.3, pointRadius: 0, pointHitRadius: 0, pointHoverRadius: 0,
+      segment: { borderColor: (c) => fngKolor(c.p1.parsed.y) }, tension: 0, order: 1, hidden: !fngWidoczny()
+    };
+  }
+  function fngWDniu(x) { // wpis indeksu z tego samego dnia UTC (bez przenoszenia starszych wartości)
+    const i = szukaj(fngDane, x);
+    return i >= 0 && fngDane[i].x === Math.floor(x / DZIEN) * DZIEN ? fngDane[i] : null;
+  }
+  function fngLinia(x) {
+    if (!fngWidoczny()) return null;
+    const p = fngWDniu(x);
+    if (!p) return x < (fngDane[0] ? fngDane[0].x : Infinity) ? 'Fear & Greed: brak danych (indeks od ' + dataPl(fngDane[0].x) + ')' : null;
+    return 'Fear & Greed: ' + p.v + ' – ' + p.c + (FNG_PL[p.c] ? ' (' + FNG_PL[p.c] + ')' : '');
+  }
+  function ustawFngWidocznosc() {
+    if (!chart) return;
+    const d = fngIdx(); const on = fngWidoczny();
+    if (d >= 0) chart.data.datasets[d].hidden = !on;
+    chart.options.scales.yf.display = on;
+    chart.update('none');
+  }
+  const fngPasma = {
+    id: 'fngPasmaGlowny',
+    beforeDatasetsDraw(c) {
+      const yf = c.scales.yf, a = c.chartArea;
+      if (!yf || !a || !fngWidoczny()) return;
+      const ctx = c.ctx;
+      ctx.save();
+      ctx.beginPath(); ctx.rect(a.left, a.top, a.right - a.left, a.bottom - a.top); ctx.clip();
+      for (const p of FNG_PASMA) {
+        const y1 = yf.getPixelForValue(p.do), y2 = yf.getPixelForValue(p.od);
+        ctx.fillStyle = p.k + '12'; // ok. 7% krycia – kurs pozostaje czytelny
+        ctx.fillRect(a.left, y1, a.right - a.left, y2 - y1);
+      }
+      ctx.restore();
+    }
+  };
+
   function stworzWykres() {
     const css = getComputedStyle(document.documentElement);
     const kTekst = css.getPropertyValue('--tekst-stlumiony').trim() || '#a9b6c3';
@@ -445,7 +497,7 @@
           { type: 'line', label: 'BTC/USD', data: ceny, parsing: false, normalized: true, borderColor: '#f7931a', borderWidth: 1.6, pointRadius: 0, pointHoverRadius: 4, pointHoverBackgroundColor: '#f7931a', order: 2 },
           { type: 'line', label: '200WMA', data: wma, parsing: false, normalized: true, borderColor: '#8fc1ff', borderWidth: 1.6, pointRadius: 0, pointHitRadius: 0, order: 3, hidden: !$('pok-wma').checked },
           { type: 'line', label: 'Realized price', data: rp, parsing: false, normalized: true, borderColor: '#c79bff', borderDash: [5, 4], borderWidth: 1.4, pointRadius: 0, pointHitRadius: 0, order: 4, hidden: !$('pok-rp').checked, spanGaps: true }
-        ].concat(fc ? fcDatasets() : [])
+        ].concat(fc ? fcDatasets() : []).concat([fngDataset()])
       },
       options: {
         responsive: true, maintainAspectRatio: false, animation: false,
@@ -473,6 +525,13 @@
               }
             },
             grid: { color: kSiatka }
+          },
+          yf: {
+            type: 'linear', position: 'left', min: 0, max: 100, display: fngWidoczny(),
+            afterFit: (sc) => { sc.width = Math.max(sc.width, 34); },
+            ticks: { stepSize: 25, color: (c) => fngKolor(c.tick.value >= 100 ? 99 : c.tick.value), font: { size: 11 } },
+            grid: { drawOnChartArea: false },
+            title: { display: true, text: 'Fear & Greed', color: kTekst, font: { size: 11 } }
           }
         },
         plugins: {
@@ -495,6 +554,7 @@
                 if (it.datasetIndex === 0) {
                   const e = zdarzenieZ(it);
                   const lines = ['Kategoria: ' + KAT[e.category].n, 'Cena (zamknięcie): ' + usd(e.price)];
+                  const fe = fngLinia(e.x); if (fe) lines.push(fe);
                   if (e.impact_def) lines.push('Wpływ (' + e.impact_def + '): ' + proc(e.impact) + (e.impact_partial ? ' – do dziś' : ''));
                   else {
                     lines.push('Wpływ 30 dni: ' + proc(e.impact) + (e.impact_partial ? ' (do dziś, ' + e.days_available + ' dni)' : ''));
@@ -506,6 +566,7 @@
                 const lines = ['BTC/USD: ' + usd(it.raw.y)];
                 if ($('pok-wma').checked) { const w = wartWDniu(wma, it.raw.x); if (w) lines.push('200WMA: ' + usd(w)); }
                 if ($('pok-rp').checked) { const r = wartWDniu(rp, it.raw.x); if (r) lines.push('Realized price: ' + usd(r)); }
+                const fl = fngLinia(it.raw.x); if (fl) lines.push(fl);
                 return lines;
               },
               labelTextColor: (it) => (it.dataset.fc ? '#ffe9b0' : it.datasetIndex === 0 ? '#c3ced9' : '#e4e9ef')
@@ -531,7 +592,7 @@
           if (el) ustawAktywny(chart.data.datasets[0].data[el.index].id, true);
         }
       },
-      plugins: [pionowe, pluginProgn]
+      plugins: [fngPasma, pionowe, pluginProgn]
     });
     dopasujY();
   }
@@ -603,6 +664,7 @@
     $('pok-prog').addEventListener('change', () => fcZaznaczProgn($('pok-prog').checked));
     $('pok-wma').addEventListener('change', () => { chart.data.datasets[2].hidden = !$('pok-wma').checked; dopasujY(); });
     $('pok-rp').addEventListener('change', () => { chart.data.datasets[3].hidden = !$('pok-rp').checked; dopasujY(); });
+    $('pok-fng').addEventListener('change', ustawFngWidocznosc);
     $('kierunek').addEventListener('click', (ev) => {
       const b = ev.target.closest('button'); if (!b) return;
       $('kierunek').querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
@@ -705,6 +767,16 @@
     chart.update('none');
     statystyki(); status();
   }
+
+  document.addEventListener('fng-dane', (ev) => {
+    const arr = ev.detail && ev.detail.fng;
+    if (!Array.isArray(arr) || !arr.length) return;
+    fngDane = arr;
+    if (!chart) return;
+    const d = fngIdx(); if (d < 0) return;
+    chart.data.datasets[d].data = fngDane.map((p) => ({ x: p.x, y: p.v, c: p.c }));
+    ustawFngWidocznosc();
+  });
 
   async function start() {
     try {
