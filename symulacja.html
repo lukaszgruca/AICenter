@@ -3,22 +3,23 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Symulacja – klocek 1: portfele agentów</title>
+  <title>Symulacja – 7 500 agentów (GUS 2025)</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2048%2048%22%3E%3Crect%20x%3D%225%22%20y%3D%227%22%20width%3D%2238%22%20height%3D%2234%22%20rx%3D%224%22%20fill%3D%22none%22%20stroke%3D%22%238fc1ff%22%20stroke-width%3D%222.4%22/%3E%3Ccircle%20cx%3D%2216%22%20cy%3D%2218%22%20r%3D%223%22%20fill%3D%22%233ddc84%22/%3E%3Ccircle%20cx%3D%2230%22%20cy%3D%2230%22%20r%3D%223%22%20fill%3D%22%23ff6b6b%22/%3E%3C/svg%3E">
   <link rel="stylesheet" href="theme.css">
   <style>
     .tresc { flex: 1; min-width: 0; padding: 16px 18px 32px; overflow: auto; }
     h1 { margin: 0 0 6px; font-size: 1.6rem; font-weight: 650; letter-spacing: 0.04em; }
     h2 { font-size: 1.05rem; margin: 0 0 10px; }
-    .lead { margin: 0 0 14px; color: var(--tekst-stlumiony); line-height: 1.45; max-width: 1000px; }
+    .lead { margin: 0 0 14px; color: var(--tekst-stlumiony); line-height: 1.45; max-width: 1050px; }
     .karta { min-width: 0; background: var(--tlo-karta); border: 1px solid var(--obramowanie); border-radius: 16px; padding: 14px; margin-bottom: 16px; }
     .staty { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; margin-bottom: 16px; }
     .stat { background: var(--tlo-karta); border: 1px solid var(--obramowanie); border-radius: 14px; padding: 10px 12px; min-width: 0; }
     .stat .et { font-size: 0.78rem; color: var(--tekst-slaby); text-transform: uppercase; letter-spacing: 0.06em; }
-    .stat .wart { font-size: 1.45rem; font-weight: 650; margin-top: 3px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .stat .wart { font-size: 1.4rem; font-weight: 650; margin-top: 3px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .stat .pod { font-size: 0.78rem; color: var(--tekst-slaby); margin-top: 2px; font-variant-numeric: tabular-nums; }
     .zielony { color: #3ddc84; } .czerwony { color: #ff6b6b; } .ciemny { color: #ff9a9a; }
     .sterowanie { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 12px; }
-    button.btn, select { min-height: 48px; border: 1px solid var(--obramowanie-2); border-radius: 12px; background: var(--tlo); color: var(--tekst-przycisk); font: inherit; font-size: 1rem; padding: 8px 16px; cursor: pointer; touch-action: manipulation; }
+    button.btn { min-height: 48px; border: 1px solid var(--obramowanie-2); border-radius: 12px; background: var(--tlo); color: var(--tekst-przycisk); font: inherit; font-size: 1rem; padding: 8px 16px; cursor: pointer; touch-action: manipulation; }
     button.btn.glowny { background: var(--tlo-akcent); border-color: var(--akcent); color: #fff; min-width: 120px; }
     button.btn:disabled { opacity: 0.45; cursor: default; }
     .przelacznik { display: inline-flex; border: 1px solid var(--obramowanie-2); border-radius: 12px; overflow: hidden; }
@@ -27,25 +28,35 @@
     .przelacznik button[aria-pressed="true"] { background: var(--tlo-akcent); color: #fff; }
     .grupa { display: inline-flex; align-items: center; gap: 8px; }
     .opis { font-size: 0.85rem; color: var(--tekst-slaby); }
+    .portfel-pole { display: inline-flex; align-items: center; gap: 8px; margin-left: auto; }
+    .portfel-pole label { font-size: 0.85rem; color: var(--tekst-stlumiony); white-space: nowrap; }
+    .portfel-pole input { width: 112px; min-height: 48px; border: 1px solid var(--obramowanie-2); border-radius: 12px; background: var(--tlo-pole); color: var(--tekst); font: inherit; font-size: 1rem; padding: 6px 10px; font-variant-numeric: tabular-nums; }
     .zegar { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
     .zegar b { font-size: 1.15rem; white-space: nowrap; font-variant-numeric: tabular-nums; min-width: 170px; }
     .pasek { flex: 1; height: 10px; background: var(--tlo-wew); border: 1px solid var(--obramowanie); border-radius: 999px; overflow: hidden; }
     .pasek i { display: block; height: 100%; width: 0; background: var(--akcent-jasny); }
     .zegar span { font-size: 0.85rem; color: var(--tekst-slaby); white-space: nowrap; }
-    .piaskownica { position: relative; height: min(520px, 60vh); min-height: 300px; border: 1px solid var(--obramowanie-2); border-radius: 12px; background: var(--tlo-wew); overflow: hidden; }
+    .piaskownica { position: relative; height: min(500px, 58vh); min-height: 310px; border: 1px solid var(--obramowanie-2); border-radius: 12px; background: var(--tlo-wew); overflow: hidden; }
     .piaskownica canvas { display: block; width: 100%; height: 100%; cursor: crosshair; touch-action: manipulation; }
-    .dymek { position: absolute; pointer-events: none; background: #0b1016; border: 1px solid var(--obramowanie-2); border-radius: 10px; padding: 8px 11px; font-size: 0.9rem; line-height: 1.5; font-variant-numeric: tabular-nums; white-space: nowrap; box-shadow: 0 6px 18px rgba(0,0,0,.5); }
+    .dymek { position: absolute; pointer-events: none; background: #0b1016; border: 1px solid var(--obramowanie-2); border-radius: 10px; padding: 8px 11px; font-size: 0.9rem; line-height: 1.5; font-variant-numeric: tabular-nums; white-space: nowrap; box-shadow: 0 6px 18px rgba(0,0,0,.55); z-index: 2; }
     .dymek b { color: var(--akcent-jasny); }
-    .legenda { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-top: 10px; font-size: 0.88rem; color: var(--tekst-stlumiony); }
-    .legenda i { width: 12px; height: 12px; border-radius: 50%; display: inline-block; vertical-align: -1px; margin-right: 6px; }
-    .parametry { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
-    .pole { display: flex; flex-direction: column; gap: 6px; font-size: 0.85rem; color: var(--tekst-stlumiony); }
-    .zakres { display: flex; align-items: center; gap: 6px; }
-    .pole input { width: 100%; min-width: 0; min-height: 46px; border: 1px solid var(--obramowanie-2); border-radius: 10px; background: var(--tlo-pole); color: var(--tekst); font: inherit; font-size: 1rem; padding: 6px 10px; font-variant-numeric: tabular-nums; }
-    .pole input:invalid { border-color: #c04a4a; }
-    .bladp { color: #ffb86b; font-size: 0.85rem; margin-top: 8px; min-height: 1em; }
+    .legenda { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-top: 10px; font-size: 0.86rem; color: var(--tekst-stlumiony); }
+    .legenda i { width: 12px; height: 12px; border-radius: 2px; display: inline-block; vertical-align: -1px; margin-right: 6px; }
     .wykres { position: relative; height: 320px; }
-    @media (max-width: 1100px) { .staty { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+    .zrodlo-meta { font-size: 0.88rem; color: var(--tekst-stlumiony); line-height: 1.5; margin: 0 0 10px; }
+    .zrodlo-meta a { color: var(--akcent-jasny); }
+    .tabela { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; font-variant-numeric: tabular-nums; }
+    th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--obramowanie); white-space: nowrap; }
+    th { color: var(--tekst-stlumiony); font-weight: 600; font-size: 0.8rem; }
+    td.num, th.num { text-align: right; }
+    tr.ogolem td { border-top: 1px solid var(--obramowanie-2); font-weight: 650; color: var(--tekst); }
+    details summary { cursor: pointer; font-weight: 650; font-size: 1.02rem; list-style: none; display: flex; align-items: center; justify-content: space-between; min-height: 36px; }
+    details summary::after { content: "▾"; color: var(--tekst-slaby); }
+    details[open] summary::after { content: "▴"; }
+    details[open] summary { margin-bottom: 10px; }
+    .bladp { color: #ffb86b; font-size: 0.85rem; margin-top: 6px; min-height: 1em; }
+    @media (max-width: 1100px) { .staty { grid-template-columns: repeat(3, minmax(0, 1fr)); } .portfel-pole { margin-left: 0; } }
     @media (max-width: 820px) {
       .tresc { padding: 12px 10px 28px; }
       .karta { padding: 10px; }
@@ -126,15 +137,15 @@
     </a>
   </nav>
   <main class="tresc">
-    <h1>Symulacja – klocek 1</h1>
-    <p class="lead">Sami agenci. Każdy ma tylko portfel, dochód i wydatki. Co miesiąc: <b>portfel += dochód − wydatki</b>. Nic więcej.</p>
+    <h1>Symulacja – Polska (7 500 agentów)</h1>
+    <p class="lead">Odwzorowanie ludności Polski (<b>37 243 tys. osób</b> wg GUS, 30.06.2026) na <b>7 500 agentach</b> (1 agent ≈ 4 966 mieszkańców). Pięć równych grup kwintylowych po 1 500 agentów, z dokładnymi danymi GUS za 2025 r. (dochód rozporządzalny i wydatki na 1 osobę). Co miesiąc: <b>portfel += dochód − wydatki</b>. Bez losowania i bez dodatkowych założeń.</p>
 
     <section class="staty" aria-label="Podsumowanie">
-      <div class="stat"><div class="et">Aktywny czas</div><div class="wart" id="kCzas">0 mies.</div></div>
-      <div class="stat"><div class="et">Portfel rośnie</div><div class="wart zielony" id="kPlus">0</div></div>
-      <div class="stat"><div class="et">Portfel maleje</div><div class="wart czerwony" id="kMinus">0</div></div>
-      <div class="stat"><div class="et">Portfel ≤ 0</div><div class="wart ciemny" id="kZero">0</div></div>
-      <div class="stat"><div class="et">Średni portfel</div><div class="wart" id="kSredni">0 zł</div></div>
+      <div class="stat"><div class="et">Aktywny czas</div><div class="wart" id="kCzas">0 mies.</div><div class="pod">7 500 agentów</div></div>
+      <div class="stat"><div class="et">Portfel rośnie</div><div class="wart zielony" id="kPlus">6 000</div><div class="pod" id="kPlusP">80,0% (kwintyle II–V)</div></div>
+      <div class="stat"><div class="et">Portfel maleje</div><div class="wart czerwony" id="kMinus">1 500</div><div class="pod" id="kMinusP">20,0% (kwintyl I)</div></div>
+      <div class="stat"><div class="et">Portfel ≤ 0</div><div class="wart ciemny" id="kZero">7 500</div><div class="pod" id="kZeroP">100,0%</div></div>
+      <div class="stat"><div class="et">Średni portfel</div><div class="wart" id="kSredni">0 zł</div><div class="pod">średnia na 1 agenta</div></div>
     </section>
 
     <section class="karta" aria-label="Piaskownica">
@@ -146,35 +157,55 @@
           <span class="przelacznik" id="tempo"><button type="button" data-v="1" aria-pressed="true">1×</button><button type="button" data-v="4" aria-pressed="false">4×</button><button type="button" data-v="12" aria-pressed="false">12×</button></span></span>
         <span class="grupa"><span class="opis">Horyzont</span>
           <span class="przelacznik" id="horyzont"><button type="button" data-v="60" aria-pressed="false">5 lat</button><button type="button" data-v="120" aria-pressed="true">10 lat</button><button type="button" data-v="180" aria-pressed="false">15 lat</button></span></span>
+        <span class="portfel-pole">
+          <label for="pPortfel">Portfel startowy (zł)</label>
+          <input type="number" id="pPortfel" min="0" step="1000" value="0">
+        </span>
       </div>
+      <div class="bladp" id="bladp" hidden></div>
       <div class="zegar"><b id="zegar">Rok 1, Miesiąc 0</b><div class="pasek"><i id="pasek"></i></div><span id="postep">0 / 120 mies.</span></div>
       <div class="piaskownica" id="piaskownica">
-        <canvas id="plotno" aria-label="Agenci jako kropki" role="img"></canvas>
+        <canvas id="plotno" aria-label="7 500 agentów podzielonych na 5 grup kwintylowych GUS" role="img"></canvas>
         <div class="dymek" id="dymek" hidden></div>
       </div>
       <div class="legenda">
         <span><i style="background:#3ddc84"></i>portfel rośnie (dochód &gt; wydatki)</span>
-        <span><i style="background:#ff6b6b"></i>portfel maleje (dochód &lt; wydatki)</span>
-        <span><i style="background:#ffd166"></i>bez zmian</span>
+        <span><i style="background:#ff6b6b"></i>portfel maleje, &gt; 0</span>
         <span><i style="background:transparent;border:2px solid #ff3b3b"></i>portfel ≤ 0</span>
-        <span>wielkość kropki = wielkość portfela · kliknij kropkę, by zobaczyć wartości</span>
+        <span>5 kolumn = 5 grup kwintylowych GUS (po 1 500 kropek) · kliknij kropkę, by zobaczyć wartości</span>
       </div>
-    </section>
-
-    <section class="karta" aria-label="Parametry">
-      <h2>Parametry (zmiana = nowa populacja)</h2>
-      <div class="parametry">
-        <label class="pole">Liczba agentów (50–500)<input type="number" id="pN" min="50" max="500" step="10" value="150"></label>
-        <label class="pole">Portfel startowy (zł)<input type="number" id="pPortfel" min="0" step="1000" value="10000"></label>
-        <div class="pole">Dochód miesięczny: min – max (zł)<div class="zakres"><input type="number" id="pDochMin" min="0" step="100" value="3000" aria-label="Dochód min">–<input type="number" id="pDochMax" min="0" step="100" value="9000" aria-label="Dochód max"></div></div>
-        <div class="pole">Wydatki miesięczne: min – max (zł)<div class="zakres"><input type="number" id="pWydMin" min="0" step="100" value="3500" aria-label="Wydatki min">–<input type="number" id="pWydMax" min="0" step="100" value="8500" aria-label="Wydatki max"></div></div>
-      </div>
-      <div class="bladp" id="bladp"></div>
     </section>
 
     <section class="karta" aria-label="Wykres w czasie">
       <h2>W czasie</h2>
       <div class="wykres"><canvas id="wykres" aria-label="Średni portfel i liczba agentów z portfelem powyżej i poniżej zera" role="img"></canvas></div>
+    </section>
+
+    <section class="karta" aria-label="Dane źródłowe GUS">
+      <details open>
+        <summary>Dane źródłowe GUS (2025) — dokładne liczby użyte w symulacji</summary>
+        <p class="zrodlo-meta">
+          <b>Dochody i wydatki:</b> GUS, <a href="https://publikacje.new.stat.gov.pl/portal-publikacje/budzety-gospodarstw-domowych-w-2025-r" target="_blank" rel="noopener">Budżety gospodarstw domowych w 2025 r.</a> (opubl. 29.09.2026), Tabl. 19 (dochód rozporządzalny na 1 osobę) i Tabl. 30 (wydatki na 1 osobę) według grup kwintylowych.<br>
+          <b>Skala populacji:</b> GUS, <a href="https://publikacje.new.stat.gov.pl/portal-publikacje/ludnosc-stan-i-struktura-ludnosci-oraz-ruch-naturalny-w-przekroju-terytorialnym-w-2026-r-stan-w-dniu-30-czerwca" target="_blank" rel="noopener">Ludność. Stan i struktura ludności… w 2026 r. (stan 30.06.2026)</a> — 37 243 tys. osób ÷ 7 500 agentów ≈ <b>4 966 mieszkańców na 1 agenta</b>.<br>
+          <b>Portfel startowy:</b> domyślnie <b>0 zł</b> (nie zakładamy oszczędności — można wpisać własną kwotę powyżej).
+        </p>
+        <div class="tabela">
+          <table>
+            <thead>
+              <tr>
+                <th>Grupa kwintylowa</th>
+                <th class="num">Udział</th>
+                <th class="num">Agenci</th>
+                <th class="num">Górna granica dochodu</th>
+                <th class="num">Dochód / 1 os.</th>
+                <th class="num">Wydatki / 1 os.</th>
+                <th class="num">Bilans / mies.</th>
+              </tr>
+            </thead>
+            <tbody id="tabelaGUS"></tbody>
+          </table>
+        </div>
+      </details>
     </section>
   </main>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.6/dist/chart.umd.min.js"></script>
