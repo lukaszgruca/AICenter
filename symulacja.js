@@ -1,31 +1,52 @@
-// 2D wykres punktowy 7 500 agentów: X = Dochód miesięczny (zł), Y = Majątek / portfel (zł).
-// Dane GUS BBGD 2025 (Tabl. 19 i 30, 5 grup kwintylowych po 1 500 agentów) + NBP/GUS BZGD (6 401,67 zł/os.).
-// Portfel nie schodzi poniżej 0 zł (brak kredytów).
+// 2D wykres punktowy 7 500 gospodarstw domowych: X = Dochód miesięczny gosp. (zł), Y = Majątek netto (zł).
+// Źródła:
+// 1. GUS BBGD 2025 (Tabl. 19 i 30, 5 kwintyli × 1 500 gosp., śr. wielkość gosp. = 2,39 os.).
+// 2. NBP BZGD 2016 (majątek netto gosp. domowych: 4,4% <= 0 zł, P10..P99, śr. 417,3 tys. zł, Gini 56,8%, mediany/średnie Q1–D10).
+// 3. GUS CPI roczne 2017–2025 (102,0; 101,6; 102,3; 103,4; 105,1; 114,4; 111,4; 103,6; 103,6 -> ×1,575881 do cen 2025 r.).
+// Majątek netto może być ujemny (brak podłogi 0 zł).
 (function () {
   'use strict';
   const $ = id => document.getElementById(id);
   const zl = v => Math.round(v).toLocaleString('pl-PL') + ' zł';
 
-  const KWINTYLE = [
-    { lo: 100.00,  hi: 2150.00, d: 1192.11, w: 1405.03 },
-    { lo: 2150.00, hi: 2850.00, d: 2416.61, w: 1503.32 },
-    { lo: 2850.00, hi: 3550.00, d: 3088.78, w: 1789.41 },
-    { lo: 3550.00, hi: 4706.67, d: 3939.20, w: 2181.55 },
-    { lo: 4706.67, hi: 14000.0, d: 6910.12, w: 3213.80 }
+  const OSOB_NA_GD = 2.39; // GUS BBGD 2025
+  const KWINTYLE_OS = [
+    { d: 1192.11, w: 1405.03 },
+    { d: 2416.61, w: 1503.32 },
+    { d: 3088.78, w: 1789.41 },
+    { d: 3939.20, w: 2181.55 },
+    { d: 6910.12, w: 3213.80 }
   ];
-  const DOCHOD_OGOLEM = 3500.21;
-  const OSZCZEDNOSCI_NA_OS = 15300 / 2.39; // 6401.67 zł
-  const NA_GRUPE = 1500;
-  const N = KWINTYLE.length * NA_GRUPE; // 7 500
-  const TEMPO = 3; // 3 mies. / sek.
+  const KWINTYLE = KWINTYLE_OS.map(k => ({ d: k.d * OSOB_NA_GD, w: k.w * OSOB_NA_GD }));
 
-  const portfel = new Float64Array(N);
+  // Oficjalne roczne wskaźniki CPI GUS (2017–2025, rok poprzedni = 100)
+  const CPI_2017_2025 = [1.020, 1.016, 1.023, 1.034, 1.051, 1.144, 1.114, 1.036, 1.036];
+  const CPI_2016_DO_2025 = CPI_2017_2025.reduce((a, b) => a * b, 1); // 1.575881
+
+  // Oficjalne węzły rozkładu majątku netto NBP BZGD 2016 (tys. zł na gospodarstwo, ceny 2016 r.)
+  const NBP_WEZLY = [
+    [0.044, 0.0],
+    [0.10,  7.9],
+    [0.30,  142.3],
+    [0.50,  263.6],
+    [0.70,  446.8],
+    [0.90,  847.3],
+    [0.99,  2800.0]
+  ];
+  const NBP_RHO = 0.42; // Empiryczna korelacja rangowa kopuły Gaussa dopasowana do median Q1–D10 NBP BZGD 2016
+
+  const NA_GRUPE = 1500;
+  const N = KWINTYLE.length * NA_GRUPE; // 7 500 gospodarstw domowych
+  const TEMPO = 3; // 3 mies. / sek.
+  const SKALA_SYMLOG = 150000; // 150 tys. zł — czytelny środek dla skali symlog osi Y
+
+  const majatek = new Float64Array(N);
   const dochod = new Float64Array(N);
   const wydatki = new Float64Array(N);
 
   let miesiac = 0, gra = false, akumulator = 0, ostatni = 0;
   let wybrany = -1, najechany = -1;
-  let maxX = 14000, maxY = 25000;
+  let maxX = 35000, minY = -600000, maxY = 15000000;
 
   function prng(seed) {
     let a = seed >>> 0;
@@ -35,6 +56,28 @@
       t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
       return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
     };
+  }
+
+  function invNorm(p) {
+    const a = [-3.969683028665376e1, 2.209460984245205e2, -2.759285104469687e2, 1.383577518672690e2, -3.066479806614716e1, 2.506628277459239];
+    const b = [-5.447609879822406e1, 1.615858368580409e2, -1.556989798598866e2, 6.680131188771972e1, -1.328068155288572e1];
+    const c = [-7.784894002430293e-3, -3.223964580411365e-1, -2.400758277161838, -2.549732539343734, 4.374664141464968, 2.938163982698783];
+    const d = [7.784695709041462e-3, 3.224671290700398e-1, 2.445134137142996, 3.754408661907416];
+    const plow = 0.02425, phigh = 1 - plow;
+    let q, r;
+    if (p < plow) {
+      q = Math.sqrt(-2 * Math.log(p));
+      return (((((c[0] * q + c[1]) * q + c[2]) * q + c[3]) * q + c[4]) * q + c[5]) /
+             ((((d[0] * q + d[1]) * q + d[2]) * q + d[3]) * q + 1);
+    }
+    if (p <= phigh) {
+      q = p - 0.5; r = q * q;
+      return (((((a[0] * r + a[1]) * r + a[2]) * r + a[3]) * r + a[4]) * r + a[5]) * q /
+             (((((b[0] * r + b[1]) * r + b[2]) * r + b[3]) * r + b[4]) * r + 1);
+    }
+    q = Math.sqrt(-2 * Math.log(1 - p));
+    return -(((((c[0] * q + c[1]) * q + c[2]) * q + c[3]) * q + c[4]) * q + c[5]) /
+            ((((d[0] * q + d[1]) * q + d[2]) * q + d[3]) * q + 1);
   }
 
   function interpWydatki(inc) {
@@ -51,61 +94,87 @@
     return last.w + slope * (inc - last.d);
   }
 
+  function budujPuleMajetku() {
+    const pula = new Float64Array(N);
+    const mnoznik = 1000 * CPI_2016_DO_2025; // tys. zł 2016 -> zł 2025
+    for (let i = 0; i < N; i++) {
+      const p = (i + 0.5) / N;
+      let val2016;
+      if (p <= 0.044) {
+        const t = (0.044 - p) / 0.044;
+        val2016 = -300.0 * t * t;
+      } else if (p <= 0.99) {
+        let k = 0;
+        while (k < NBP_WEZLY.length - 2 && p > NBP_WEZLY[k + 1][0]) k++;
+        const p0 = NBP_WEZLY[k][0], v0 = NBP_WEZLY[k][1];
+        const p1 = NBP_WEZLY[k + 1][0], v1 = NBP_WEZLY[k + 1][1];
+        const t = (p - p0) / (p1 - p0);
+        const tt = p0 >= 0.90 ? Math.pow(t, 2.1) : (p0 >= 0.70 ? Math.pow(t, 1.25) : t);
+        val2016 = v0 + tt * (v1 - v0);
+      } else {
+        const u = (p - 0.99) / 0.01;
+        val2016 = 2800.0 * Math.pow(1 - u * 0.99, -1 / 3.9);
+      }
+      pula[i] = val2016 * mnoznik;
+    }
+    return pula;
+  }
+
   function inicjuj() {
     const rnd = prng(202507500);
-    let idx = 0;
-    maxX = 0;
-
+    // Płynny rozkład log-normalny dochodów gosp. (Gini ~32,4% wg NBP BZGD), skalowany dokładnie do 5 średnich kwintylowych GUS BBGD 2025
+    const sigmaInc = 0.59;
+    const rawInc = new Float64Array(N);
+    for (let i = 0; i < N; i++) {
+      const p = (i + 0.5) / N;
+      rawInc[i] = Math.exp(sigmaInc * invNorm(p));
+    }
+    // Wygładź przejścia między kwintylami przy zachowaniu dokładnych średnich GUS Q1–Q5
+    const mulQ = new Float64Array(KWINTYLE.length);
     for (let g = 0; g < KWINTYLE.length; g++) {
-      const k = KWINTYLE[g];
-      const incArr = new Float64Array(NA_GRUPE);
-      const expArr = new Float64Array(NA_GRUPE);
-      let sumI = 0, sumE = 0;
-
-      const alpha = g < 4 ? ((k.hi - k.lo) / (k.d - k.lo) - 1) : 1;
+      let s = 0;
+      for (let j = 0; j < NA_GRUPE; j++) s += rawInc[g * NA_GRUPE + j];
+      mulQ[g] = KWINTYLE[g].d / (s / NA_GRUPE);
+    }
+    maxX = 0;
+    for (let i = 0; i < N; i++) {
+      const pos = (i + 0.5) / NA_GRUPE - 0.5;
+      const g0 = Math.max(0, Math.min(KWINTYLE.length - 1, Math.floor(pos)));
+      const g1 = Math.min(KWINTYLE.length - 1, g0 + 1);
+      const frac = Math.max(0, Math.min(1, pos - g0));
+      const inc = rawInc[i] * (mulQ[g0] + (mulQ[g1] - mulQ[g0]) * frac);
+      dochod[i] = inc;
+      if (inc > maxX) maxX = inc;
+    }
+    // Wydatki dopasowane dokładnie do średnich kwintylowych GUS BBGD 2025
+    for (let g = 0; g < KWINTYLE.length; g++) {
+      const base = g * NA_GRUPE;
+      let sumE = 0;
       for (let j = 0; j < NA_GRUPE; j++) {
-        const u = (j + 0.5) / NA_GRUPE;
-        let inc;
-        if (g < 4) {
-          // Krzywa potęgowa u^alpha: dokładnie od k.lo do k.hi bez przerw i z dokładną średnią GUS k.d
-          inc = k.lo + Math.pow(u, alpha) * (k.hi - k.lo);
-        } else {
-          const tail = -Math.log(1 - u * 0.965);
-          inc = k.lo + tail * (k.d - k.lo);
-          if (inc > k.hi) inc = k.hi;
-        }
-        incArr[j] = inc;
-        sumI += inc;
-      }
-      if (g === 4) {
-        const meanI = sumI / NA_GRUPE;
-        const scaleI = (k.d - k.lo) / Math.max(1, meanI - k.lo);
-        for (let j = 0; j < NA_GRUPE; j++) incArr[j] = Math.min(k.hi, k.lo + (incArr[j] - k.lo) * scaleI);
-      }
-      for (let j = 0; j < NA_GRUPE; j++) {
-        const inc = incArr[j];
-        const jitterW = 0.88 + rnd() * 0.24;
-        const exp = interpWydatki(inc) * jitterW;
-        expArr[j] = exp;
+        const exp = interpWydatki(dochod[base + j]) * (0.88 + rnd() * 0.24);
+        wydatki[base + j] = exp;
         sumE += exp;
       }
-
-      // Dopasuj średnie wydatki w grupie do dokładnej średniej GUS
-      const scaleE = k.w / (sumE / NA_GRUPE);
-      for (let j = 0; j < NA_GRUPE; j++) {
-        const inc = incArr[j];
-        const exp = expArr[j] * scaleE;
-        const jitterS = 0.82 + rnd() * 0.36; // średnio 1.0
-        const start = Math.max(0, OSZCZEDNOSCI_NA_OS * (inc / DOCHOD_OGOLEM) * jitterS);
-        dochod[idx] = inc;
-        wydatki[idx] = exp;
-        portfel[idx] = start;
-        if (inc > maxX) maxX = inc;
-        idx++;
-      }
+      const scaleE = KWINTYLE[g].w / (sumE / NA_GRUPE);
+      for (let j = 0; j < NA_GRUPE; j++) wydatki[base + j] *= scaleE;
     }
 
-    maxX = Math.ceil(maxX / 1000) * 1000;
+    // Przypisz pełny majątek netto z NBP BZGD 2016 (× CPI do 2025 r.) przez kopułę Gaussa
+    const pula = budujPuleMajetku();
+    const rndW = prng(202507501);
+    const scores = new Float64Array(N);
+    const order = new Int32Array(N);
+    const sRes = Math.sqrt(1 - NBP_RHO * NBP_RHO);
+    for (let i = 0; i < N; i++) {
+      const u = (i + 0.5) / N;
+      const z = Math.sqrt(-2 * Math.log(Math.max(1e-12, rndW()))) * Math.cos(2 * Math.PI * rndW());
+      scores[i] = NBP_RHO * invNorm(u) + sRes * z;
+      order[i] = i;
+    }
+    order.sort((i, j) => scores[i] - scores[j]);
+    for (let r = 0; r < N; r++) majatek[order[r]] = pula[r];
+
+    maxX = Math.ceil(maxX / 5000) * 5000;
     miesiac = 0;
     wybrany = -1;
     najechany = -1;
@@ -118,12 +187,15 @@
 
   function krok() {
     for (let i = 0; i < N; i++) {
-      const np = portfel[i] + dochod[i] - wydatki[i];
-      portfel[i] = np > 0 ? np : 0;
+      majatek[i] += dochod[i] - wydatki[i];
     }
     miesiac++;
     odswiezZegar();
     aktualizujSkaleY();
+  }
+
+  function symlog(v) {
+    return (v < 0 ? -1 : 1) * Math.log10(1 + Math.abs(v) / SKALA_SYMLOG);
   }
 
   function ladnyKrok(zakres, maxTiki) {
@@ -135,11 +207,21 @@
   }
 
   function aktualizujSkaleY() {
-    let mx = 0;
-    for (let i = 0; i < N; i++) if (portfel[i] > mx) mx = portfel[i];
-    const target = Math.max(30000, mx * 1.08);
-    const step = ladnyKrok(target, 5);
-    maxY = Math.ceil(target / step) * step;
+    let mn = 0, mx = 0;
+    for (let i = 0; i < N; i++) {
+      const v = majatek[i];
+      if (v < mn) mn = v;
+      if (v > mx) mx = v;
+    }
+    minY = Math.min(-600000, Math.floor((mn * 1.15) / 100000) * 100000);
+    maxY = Math.max(15000000, Math.ceil((mx * 1.15) / 1000000) * 1000000);
+  }
+
+  function tikiY(narrow) {
+    const kandydaci = narrow
+      ? [-2000000, -1000000, -500000, -200000, 0, 200000, 500000, 1000000, 2000000, 5000000, 10000000, 20000000]
+      : [-2000000, -1000000, -500000, -200000, -50000, 0, 100000, 250000, 500000, 1000000, 2000000, 5000000, 10000000, 20000000];
+    return kandydaci.filter(v => v >= minY && v <= maxY);
   }
 
   function odswiezZegar() {
@@ -159,7 +241,7 @@
 
   function obszar() {
     const narrow = W < 540;
-    const l = narrow ? 62 : 82;
+    const l = narrow ? 64 : 86;
     const r = narrow ? 14 : 24;
     const t = 18;
     const b = narrow ? 44 : 52;
@@ -176,23 +258,26 @@
 
   function fmtOs(v) {
     if (v === 0) return '0';
-    if (v >= 1000000) return (v / 1000000).toLocaleString('pl-PL', { maximumFractionDigits: 1 }) + ' mln';
-    if (v >= 10000) return Math.round(v / 1000).toLocaleString('pl-PL') + (W < 540 ? 'k' : ' tys.');
-    return Math.round(v).toLocaleString('pl-PL');
+    const sg = v < 0 ? '−' : '';
+    const av = Math.abs(v);
+    if (av >= 1000000) return sg + (av / 1000000).toLocaleString('pl-PL', { maximumFractionDigits: 1 }) + ' mln';
+    if (av >= 1000) return sg + Math.round(av / 1000).toLocaleString('pl-PL') + (W < 540 ? 'k' : ' tys.');
+    return sg + Math.round(av).toLocaleString('pl-PL');
   }
 
   function rysuj() {
     if (!W || !H) return;
     ctx.clearRect(0, 0, W, H);
     const o = obszar();
+    const sMin = symlog(minY), sMax = symlog(maxY), sSpan = sMax - sMin;
     const xOf = inc => o.l + (inc / maxX) * o.pw;
-    const yOf = pf => o.t + o.ph - (Math.min(pf, maxY) / maxY) * o.ph;
+    const yOf = val => o.t + o.ph - ((symlog(Math.max(minY, Math.min(maxY, val))) - sMin) / sSpan) * o.ph;
 
-    // Siatka i osie
     const stepX = ladnyKrok(maxX, o.narrow ? 4 : 7);
-    const stepY = ladnyKrok(maxY, o.narrow ? 5 : 6);
+    const yt = tikiY(o.narrow);
     ctx.font = (o.narrow ? '10px' : '12px') + ' system-ui, sans-serif';
 
+    // Siatka
     ctx.strokeStyle = '#1c2633';
     ctx.lineWidth = 1;
     ctx.beginPath();
@@ -200,10 +285,20 @@
       const x = Math.round(xOf(v)) + 0.5;
       ctx.moveTo(x, o.t); ctx.lineTo(x, o.t + o.ph);
     }
-    for (let v = 0; v <= maxY; v += stepY) {
-      const y = Math.round(yOf(v)) + 0.5;
+    for (let i = 0; i < yt.length; i++) {
+      if (yt[i] === 0) continue;
+      const y = Math.round(yOf(yt[i])) + 0.5;
       ctx.moveTo(o.l, y); ctx.lineTo(o.l + o.pw, y);
     }
+    ctx.stroke();
+
+    // Wyraźna pozioma linia odniesienia 0 zł
+    const yZero = Math.round(yOf(0)) + 0.5;
+    ctx.strokeStyle = '#6b85a3';
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.moveTo(o.l, yZero);
+    ctx.lineTo(o.l + o.pw, yZero);
     ctx.stroke();
 
     // Główne linie osi X i Y
@@ -224,7 +319,9 @@
     }
     ctx.textAlign = 'right';
     ctx.textBaseline = 'middle';
-    for (let v = 0; v <= maxY; v += stepY) {
+    for (let i = 0; i < yt.length; i++) {
+      const v = yt[i];
+      ctx.fillStyle = v === 0 ? '#dce7f3' : (v < 0 ? '#d98a8a' : '#8fa0b3');
       ctx.fillText(fmtOs(v), o.l - 8, yOf(v));
     }
 
@@ -233,53 +330,38 @@
     ctx.font = (o.narrow ? '600 11px' : '600 12.5px') + ' system-ui, sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'bottom';
-    ctx.fillText('Dochód miesięczny (zł)', o.l + o.pw / 2, H - 5);
+    ctx.fillText('Dochód miesięczny gosp. (zł)', o.l + o.pw / 2, H - 5);
 
     ctx.save();
     ctx.translate(o.narrow ? 5 : 14, o.t + o.ph / 2);
     ctx.rotate(-Math.PI / 2);
     ctx.textAlign = 'center';
     ctx.textBaseline = 'top';
-    ctx.fillText('Majątek / portfel (zł)', 0, 0);
+    ctx.fillText('Majątek netto (zł)', 0, 0);
     ctx.restore();
 
-    // 7 500 kropek w 3 szybkich partiach
+    // 7 500 gospodarstw w 2 szybkich partiach: zielone (>= 0 zł) i czerwone (< 0 zł)
     const s = o.narrow ? 2.1 : 2.6, hs = s * 0.5;
-    const s0 = o.narrow ? 2.8 : 3.4, hs0 = s0 * 0.5;
 
-    // 1. Zielone (portfel > 0 i rośnie)
-    ctx.fillStyle = 'rgba(61, 220, 132, 0.78)';
+    ctx.fillStyle = 'rgba(61, 220, 132, 0.70)';
     for (let i = 0; i < N; i++) {
-      if (portfel[i] > 0 && dochod[i] > wydatki[i]) {
-        ctx.fillRect(xOf(dochod[i]) - hs, yOf(portfel[i]) - hs, s, s);
+      if (majatek[i] >= 0) {
+        ctx.fillRect(xOf(dochod[i]) - hs, yOf(majatek[i]) - hs, s, s);
       }
     }
 
-    // 2. Czerwone (portfel > 0 i maleje)
-    ctx.fillStyle = 'rgba(255, 107, 107, 0.85)';
+    ctx.fillStyle = 'rgba(255, 95, 95, 0.88)';
     for (let i = 0; i < N; i++) {
-      if (portfel[i] > 0 && dochod[i] <= wydatki[i]) {
-        ctx.fillRect(xOf(dochod[i]) - hs, yOf(portfel[i]) - hs, s, s);
+      if (majatek[i] < 0) {
+        ctx.fillRect(xOf(dochod[i]) - hs, yOf(majatek[i]) - hs, s, s);
       }
     }
 
-    // 3. Puste czerwone (portfel === 0, leżą na podłodze 0 zł)
-    ctx.strokeStyle = '#ff3b3b';
-    ctx.lineWidth = 1;
-    ctx.beginPath();
-    const yZero = yOf(0) - hs0;
-    for (let i = 0; i < N; i++) {
-      if (portfel[i] <= 0) {
-        ctx.rect(xOf(dochod[i]) - hs0, yZero, s0, s0);
-      }
-    }
-    ctx.stroke();
-
-    // Zaznaczony lub najechany agent
+    // Zaznaczone lub najechane gospodarstwo
     const akt = najechany >= 0 ? najechany : wybrany;
     if (akt >= 0) {
       ctx.beginPath();
-      ctx.arc(xOf(dochod[akt]), yOf(portfel[akt]), 6, 0, Math.PI * 2);
+      ctx.arc(xOf(dochod[akt]), yOf(majatek[akt]), 6, 0, Math.PI * 2);
       ctx.lineWidth = 2;
       ctx.strokeStyle = '#ffffff';
       ctx.stroke();
@@ -290,10 +372,11 @@
     const rect = plotno.getBoundingClientRect();
     const mx = ev.clientX - rect.left, my = ev.clientY - rect.top;
     const o = obszar();
+    const sMin = symlog(minY), sSpan = symlog(maxY) - sMin;
     let naj = -1, best = 14 * 14;
     for (let i = 0; i < N; i++) {
       const dx = o.l + (dochod[i] / maxX) * o.pw - mx;
-      const dy = o.t + o.ph - (Math.min(portfel[i], maxY) / maxY) * o.ph - my;
+      const dy = o.t + o.ph - ((symlog(Math.max(minY, Math.min(maxY, majatek[i]))) - sMin) / sSpan) * o.ph - my;
       const d2 = dx * dx + dy * dy;
       if (d2 < best) { best = d2; naj = i; }
     }
@@ -302,11 +385,12 @@
 
   function pokazDymek(i) {
     const t = $('dymek');
-    t.innerHTML = 'Portfel: ' + zl(portfel[i]) + '<br>Dochód: ' + zl(dochod[i]) + '/mies.<br>Wydatki: ' + zl(wydatki[i]) + '/mies.';
+    t.innerHTML = 'Majątek netto: ' + zl(majatek[i]) + '<br>Dochód: ' + zl(dochod[i]) + '/mies.<br>Wydatki: ' + zl(wydatki[i]) + '/mies.';
     t.hidden = false;
     const o = obszar();
+    const sMin = symlog(minY), sSpan = symlog(maxY) - sMin;
     const x = o.l + (dochod[i] / maxX) * o.pw;
-    const y = o.t + o.ph - (Math.min(portfel[i], maxY) / maxY) * o.ph;
+    const y = o.t + o.ph - ((symlog(Math.max(minY, Math.min(maxY, majatek[i]))) - sMin) / sSpan) * o.ph;
     const tw = t.offsetWidth, th = t.offsetHeight;
     let lx = x + 12;
     if (lx + tw + 6 > W) lx = x - tw - 12;
@@ -363,16 +447,43 @@
 
   window.__sym = {
     krok,
+    cpi: CPI_2016_DO_2025,
     stan: () => {
-      let minP = Infinity, maxP = 0, zera = 0, sumP = 0;
+      const sorted = Float64Array.from(majatek).sort();
+      let sum = 0, wsum = 0, ujemne = 0, leZero = 0;
       for (let i = 0; i < N; i++) {
-        const p = portfel[i];
-        if (p < minP) minP = p;
-        if (p > maxP) maxP = p;
-        if (p === 0) zera++;
-        sumP += p;
+        const v = sorted[i];
+        sum += v;
+        wsum += (2 * (i + 1) - N - 1) * v;
+        if (v < 0) ujemne++;
+        if (v <= 0) leZero++;
       }
-      return { miesiac, gra, n: N, minP: Math.round(minP), maxP: Math.round(maxP), avgP: Math.round(sumP / N), zera, maxX, maxY };
+      const medGr = (a, b) => {
+        const s = Float64Array.from(majatek.subarray(a, b)).sort();
+        return Math.round(s[Math.floor(s.length / 2)]);
+      };
+      return {
+        miesiac, gra, n: N,
+        minM: Math.round(sorted[0]),
+        maxM: Math.round(sorted[N - 1]),
+        p10: Math.round(sorted[Math.floor(0.10 * N)]),
+        p30: Math.round(sorted[Math.floor(0.30 * N)]),
+        p50: Math.round(sorted[Math.floor(0.50 * N)]),
+        p70: Math.round(sorted[Math.floor(0.70 * N)]),
+        p90: Math.round(sorted[Math.floor(0.90 * N)]),
+        p99: Math.round(sorted[Math.floor(0.99 * N)]),
+        avgM: Math.round(sum / N),
+        giniPct: +(wsum / (N * sum) * 100).toFixed(1),
+        ujemne, leZero,
+        leZeroPct: +(leZero / N * 100).toFixed(2),
+        medQ1: medGr(0, 1500),
+        medQ2: medGr(1500, 3000),
+        medQ3: medGr(3000, 4500),
+        medQ4: medGr(4500, 6000),
+        medD9: medGr(6000, 6750),
+        medD10: medGr(6750, 7500),
+        minY, maxY, maxX
+      };
     }
   };
 })();
